@@ -450,6 +450,21 @@
     redraw([c1, c2], () => {}); run();
   };
 
+  W.enhancement = function (el) {
+    const b = head(el, "Exchange enhancement factors",
+      "GGA exchange energy density = LDA × F_x(s), with reduced gradient s = |∇n|/(2k_F n). Compare the enhancement factors of common functionals, and see where real systems sit: s < 1 in the valence region of solids, s ≈ 1–3 in bonds and surfaces, s → ∞ in density tails.");
+    const s = sliders(b, [["s0", "reduced gradient s", 0, 5, 0.01, 1]], draw);
+    const cv = canvas(b, 620, 270), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const kap = 0.804;
+    const F = { "LDA": () => 1, "PBE": (x) => 1 + kap - kap / (1 + 0.21951 * x * x / kap), "PBEsol": (x) => 1 + kap - kap / (1 + (10 / 81) * x * x / kap), "RPBE": (x) => 1 + kap * (1 - Math.exp(-0.21951 * x * x / kap)) };
+    function draw() {
+      const s0 = s.get().s0, xs = linspace(0, 5, 300);
+      plot(cv, { xlim: [0, 5], ylim: [0.9, 1.9], xlabel: "reduced gradient s", ylabel: "F_x(s)", series: Object.entries(F).map(([k, f]) => ({ x: xs, y: xs.map(f), label: k })), vlines: [{ x: s0 }], hlines: [{ y: 1.804, label: "Lieb–Oxford bound (1 + κ)" }] });
+      out.innerHTML = `At s = ${s0.toFixed(2)}: ` + Object.entries(F).map(([k, f]) => `${k} ${f(s0).toFixed(3)}`).join(" · ") + `. PBEsol uses the gradient-expansion coefficient μ = 10/81 (better for slowly varying densities and lattice constants); RPBE saturates faster (better adsorption energies). For the hydrogen atom s ranges from 0.38 at the nucleus to ∞ in the tail, and PBE recovers 98 % of the exact exchange energy against 86 % for LDA.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");

@@ -202,6 +202,13 @@
    "solution": "import numpy as np\nfrom qt import ks1d, hartree_1d, lda_exchange_1d\n\ndef double_counting_energy(result, x, vext):\n    n, eps = result[\"n\"], result[\"eps\"]\n    dx = x[1] - x[0]\n    vH = hartree_1d(n, x)\n    ex, vx = lda_exchange_1d(n)\n    EH = 0.5 * np.sum(vH * n) * dx\n    Ex = np.sum(ex * n) * dx\n    return float(2 * eps[0] - EH - np.sum(vx * n) * dx + Ex)",
    "starter": "import numpy as np\nfrom qt import ks1d, hartree_1d, lda_exchange_1d\n\ndef double_counting_energy(result, x, vext):\n    return 0.0",
    "tests": "import numpy as np\nfrom qt import ks1d\nx = np.linspace(-10, 10, 201)\nv = -2 / np.sqrt(x ** 2 + 1)\nr = ks1d(v, x, 2, tol=1e-10)\ncheck_close(double_counting_energy(r, x, v), r[\"E\"], \"eigenvalue sum with double-counting corrections equals the direct energy\", tol=1e-6)\ncheck(r[\"E\"] > -2.2388, \"an approximate functional; here above the exact energy -2.2388 Ha\")\ncheck(r[\"eps\"][0] < 0, \"bound orbital\")"
+  },
+  {
+   "id": "18-xc-functionals-ex1",
+   "title": "The Dudarev DFT+U correction",
+   "solution": "import numpy as np\n\ndef dftu_energy(occ, U):\n    return float(0.5 * U * sum(np.trace(n @ (np.eye(len(n)) - n)) for n in occ))\n\ndef dftu_potential(occ, U):\n    return [U * (0.5 * np.eye(len(n)) - n) for n in occ]\n\ndef gap_from_U(U):\n    v_occ = U * (0.5 - 1.0)\n    v_emp = U * (0.5 - 0.0)\n    return v_emp - v_occ",
+   "starter": "import numpy as np\n\ndef dftu_energy(occ, U):\n    return 0.0\n\ndef dftu_potential(occ, U):\n    return [np.zeros_like(n) for n in occ]\n\ndef gap_from_U(U):\n    return 0.0",
+   "tests": "import numpy as np\ninteger = [np.diag([1, 1, 0, 0, 0.0]), np.diag([1, 0, 0, 0, 0.0])]\ncheck_close(dftu_energy(integer, 5.0), 0.0, \"integer occupations: no penalty\")\nhalf = [np.eye(5) * 0.5, np.eye(5) * 0.5]\ncheck_close(dftu_energy(half, 4.0), 0.5 * 4.0 * 2 * 5 * 0.25, \"fractional occupations are penalised\")\nV = dftu_potential(integer, 6.0)[0]\ncheck_close(np.diag(V), [-3, -3, 3, 3, 3], \"occupied orbitals shift down by U/2, empty ones up by U/2\")\ncheck_close(gap_from_U(6.0), 6.0, \"the gap opened between occupied and empty orbitals is U\")"
   }
  ],
  "challenges": []
