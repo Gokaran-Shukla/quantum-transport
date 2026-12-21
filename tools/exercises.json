@@ -286,6 +286,20 @@
    "solution": "import numpy as np\n\ndef tau_average(tau, kT, n=200000):\n    Emax = 40 * kT\n    E = (np.arange(n) + 0.5) * Emax / n\n    w = E ** 1.5 * np.exp(-E / kT)\n    return np.sum(tau(E) * w) / np.sum(w)",
    "starter": "import numpy as np\n\ndef tau_average(tau, kT, n=200000):\n    return 0.0",
    "tests": "import numpy as np\nkT = 0.0259\nac = tau_average(lambda E: 1e-13 * (E / kT) ** -0.5, kT)\ncheck(abs(ac / 1e-13 - 4 / (3 * np.sqrt(np.pi))) < 1e-3, f\"acoustic phonons: <<tau>> = 0.752 tau0 (got {ac / 1e-13:.4f})\")\nii = tau_average(lambda E: 1e-13 * (E / kT) ** 1.5, kT)\ncheck(abs(ii / 1e-13 - 8 / np.sqrt(np.pi)) < 1e-3, f\"ionised impurities: <<tau>> = 4.51 tau0 (got {ii / 1e-13:.4f})\")\ncheck(abs(tau_average(lambda E: 2e-14 + 0 * E, kT) - 2e-14) < 1e-20, \"a constant tau averages to itself\")"
+  },
+  {
+   "id": "25-tddft-time-dependent-transport-ex1",
+   "title": "Crank\u2013Nicolson propagation",
+   "solution": "import numpy as np\n\ndef cn_step(H, psi, dt):\n    I = np.eye(len(H))\n    return np.linalg.solve(I + 0.5j * dt * H, (I - 0.5j * dt * H) @ psi)\n\ndef propagate(H, psi0, T, n):\n    dt = T / n\n    I = np.eye(len(H))\n    U = np.linalg.solve(I + 0.5j * dt * H, I - 0.5j * dt * H)   # build the one-step propagator once\n    psi = np.array(psi0, dtype=complex)\n    for _ in range(n):\n        psi = U @ psi\n    return psi",
+   "starter": "import numpy as np\n\ndef cn_step(H, psi, dt):\n    return psi\n\ndef propagate(H, psi0, T, n):\n    return psi0",
+   "tests": "import numpy as np\nimport qt\nH = qt.chain(60)\nj = np.arange(60)\npsi0 = np.exp(-(j - 20) ** 2 / 18) * np.exp(1j * np.pi * j / 2); psi0 /= np.linalg.norm(psi0)\ne, U = np.linalg.eigh(H)\nexact = U @ (np.exp(-1j * e * 10.0) * (U.conj().T @ psi0))\np1, p2 = propagate(H, psi0, 10.0, 100), propagate(H, psi0, 10.0, 200)\ncheck(abs(np.linalg.norm(p1) - 1) < 1e-12, \"the norm is conserved exactly (unitary propagator)\")\ne1, e2 = np.linalg.norm(p1 - exact), np.linalg.norm(p2 - exact)\ncheck(abs(e1 / e2 - 4) < 0.3, f\"halving dt divides the error by 4: second order (errors {e1:.1e}, {e2:.1e})\")\ncheck(np.allclose(cn_step(H, psi0, 0.05), propagate(H, psi0, 0.05, 1)), \"one step agrees\")"
+  },
+  {
+   "id": "25-tddft-time-dependent-transport-ex2",
+   "title": "Photon-assisted tunnelling",
+   "solution": "import numpy as np\n\ndef bessel_j(n, x, m=2000):\n    tau = (np.arange(m) + 0.5) * np.pi / m\n    return np.mean(np.cos(n * tau - x * np.sin(tau)))\n\ndef tien_gordon(I0, V, alpha, hw, nmax=40):\n    V = np.asarray(V, dtype=float)\n    out = np.zeros_like(V)\n    for n in range(-nmax, nmax + 1):\n        out += bessel_j(n, alpha) ** 2 * I0(V + n * hw)\n    return out",
+   "starter": "import numpy as np\n\ndef bessel_j(n, x, m=2000):\n    return 0.0\n\ndef tien_gordon(I0, V, alpha, hw, nmax=40):\n    return I0(V)",
+   "tests": "import numpy as np\ncheck(abs(sum(bessel_j(n, 2.3) ** 2 for n in range(-40, 41)) - 1) < 1e-10, \"sum rule: sum_n J_n^2 = 1\")\ncheck(abs(bessel_j(0, 2.404825557695773)) < 1e-9, \"J_0 vanishes at its first zero 2.4048\")\nV = np.linspace(-1, 1, 11)\ncheck(np.allclose(tien_gordon(lambda v: 3 * v, V, 1.7, 0.2), 3 * V), \"an ohmic junction is unaffected: the drive averages out of a linear I-V\")\nstep = lambda v: np.where(v > 0.5, 1.0, 0.0)\nIac = tien_gordon(step, np.array([0.41]), 1.0, 0.1)[0]\ncheck(abs(Iac - sum(bessel_j(n, 1.0) ** 2 for n in range(1, 41))) < 1e-10, \"below a threshold, photon absorption opens the channel early (sidebands n >= 1)\")"
   }
  ],
  "challenges": []

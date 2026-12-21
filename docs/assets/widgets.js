@@ -585,6 +585,23 @@
     redraw([c1, c2], draw); draw();
   };
 
+  W.tiengordon = function (el) {
+    const b = head(el, "Photon-assisted tunnelling through a resonant level",
+      "A level 0.3 eV above E_F with Γ = 20 meV gives a conductance peak at V = 0.6 V (symmetric bias). An AC drive of amplitude α = eV_ac/ħΩ on one lead splits it into sidebands at V = 0.6 ± 2nħΩ/e with weights J_n(α)² (Tien–Gordon).");
+    const s = sliders(b, [["alpha", "drive strength α = eV_ac/ħΩ", 0, 4, 0.05, 1.2], ["hw", "photon energy ħΩ (meV)", 10, 120, 5, 50]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const J = (n, x) => { const m = 400; let sm = 0; for (let i = 0; i < m; i++) { const t = (i + 0.5) * PI / m; sm += Math.cos(n * t - x * Math.sin(t)); } return sm / m; };
+    const e0 = 0.3, g = 0.02, I0 = (V) => (2 * 0.25 * g * g / g) * (Math.atan(2 * (V / 2 - e0) / g) - Math.atan(2 * (-V / 2 - e0) / g));
+    function draw() {
+      const v = s.get(), hw = v.hw / 1000, Vs = linspace(0, 1.2, 600), Js = []; for (let n = -12; n <= 12; n++) Js.push([n, J(n, v.alpha) ** 2]);
+      const Iac = Vs.map((V) => Js.reduce((a, [n, w]) => a + w * I0(V + 2 * n * hw), 0)), dV = Vs[1] - Vs[0];
+      const G0 = Vs.map((V) => (I0(V + dV / 2) - I0(V - dV / 2)) / dV), G1 = Vs.map((V, i) => (Js.reduce((a, [n, w]) => a + w * (I0(V + dV / 2 + 2 * n * hw) - I0(V - dV / 2 + 2 * n * hw)), 0)) / dV);
+      plot(cv, { xlim: [0, 1.2], ylim: [0, Math.max(...G0) * 1.05], xlabel: "bias V (V)", ylabel: "dI/dV (arb.)", series: [{ x: Vs, y: G0, dash: [5, 4], label: "no drive" }, { x: Vs, y: G1, label: "with drive" }] });
+      out.innerHTML = `Sideband weights: J₀² = ${Js[12][1].toFixed(3)}, J₁² = ${Js[13][1].toFixed(3)}, J₂² = ${Js[14][1].toFixed(3)}. The factor 2 in the sideband spacing comes from the symmetric bias: the level enters the window when V/2 = ε₀ ± nħΩ. At α ≈ 2.40 the central peak disappears (J₀ = 0).`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
