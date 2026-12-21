@@ -342,6 +342,20 @@
    "solution": "import numpy as np\nimport qt\n\ndef casci(h, eri, ncore, ncas, nelecas):\n    c = slice(0, ncore); a = slice(ncore, ncore + ncas)\n    Ecore = 2 * np.trace(h[c, c]) + 2 * np.einsum(\"iijj\", eri[c, c, c, c]) - np.einsum(\"ijji\", eri[c, c, c, c])\n    heff = h[a, a] + 2 * np.einsum(\"tuii->tu\", eri[a, a, c, c]) - np.einsum(\"tiiu->tu\", eri[a, c, c, a])\n    E, _, _ = qt.fci(heff, eri[a, a, a, a], nelecas // 2, nelecas // 2)\n    return Ecore + E[0]",
    "starter": "import numpy as np\nimport qt\n\ndef casci(h, eri, ncore, ncas, nelecas):\n    return 0.0",
    "tests": "import numpy as np\nimport qt\nS, H, eri, En = qt.sto3g_hydrogens(np.arange(4) * 2.0)\nr = qt.rhf(S, H, eri, 4); C = r[\"C\"]\nh, g = C.T @ H @ C, qt.mo_eri(eri, C)\nEfci = qt.fci(h, g, 2, 2)[0][0]\ncheck(abs(casci(h, g, 0, 4, 4) - Efci) < 1e-10, \"CAS(4,4) over all orbitals is full CI\")\ncheck(abs(casci(h, g, 2, 0, 0) - r[\"E_el\"]) < 1e-10, \"an empty active space with all electrons in the core is RHF\")\nE22 = casci(h, g, 1, 2, 2)\ncheck(Efci < E22 < r[\"E_el\"], f\"CAS(2,2) lies between FCI and RHF: {Efci + En:.5f} < {E22 + En:.5f} < {r['E_el'] + En:.5f}\")"
+  },
+  {
+   "id": "29-molecular-junctions-ex1",
+   "title": "The tunnelling decay constant of a conjugated chain",
+   "solution": "import numpy as np\n\ndef transmission(N, E, gamma=0.5, t1=-1.2, t2=-0.8):\n    M = 2 * N\n    H = np.zeros((M, M))\n    for i in range(M - 1):\n        H[i, i + 1] = H[i + 1, i] = t1 if i % 2 == 0 else t2\n    Sig = np.zeros((M, M), dtype=complex)\n    Sig[0, 0] = Sig[-1, -1] = -0.5j * gamma\n    G = np.linalg.inv(E * np.eye(M) - H - Sig)\n    return gamma ** 2 * abs(G[0, -1]) ** 2\n\ndef beta(Ns, E):\n    lnT = [np.log(transmission(N, E)) for N in Ns]\n    return -np.polyfit(Ns, lnT, 1)[0]",
+   "starter": "import numpy as np\n\ndef transmission(N, E, gamma=0.5):\n    return 0.0\n\ndef beta(Ns, E):\n    return 0.0",
+   "tests": "import numpy as np\nt1, t2 = 1.2, 0.8\nfor E in (0.0, 0.2):\n    pred = 2 * np.arccosh((t1 ** 2 + t2 ** 2 - E ** 2) / (2 * t1 * t2))\n    b = beta(range(4, 12), E)\n    check(abs(b - pred) < 0.01, f\"E = {E}: beta = {b:.4f} per unit, complex-band prediction {pred:.4f}\")\ncheck(beta(range(4, 12), 0.0) > beta(range(4, 12), 0.35), \"beta is largest at mid-gap and falls towards the band edge\")\ncheck(transmission(3, 0.0) > 30 * transmission(8, 0.0), \"conductance falls by more than an order of magnitude over five units\")"
+  },
+  {
+   "id": "29-molecular-junctions-ex2",
+   "title": "Para, meta and ortho benzene",
+   "solution": "import numpy as np\n\ndef benzene_T(E, i, j, gamma=0.3, b=-2.7):\n    H = np.zeros((6, 6))\n    for k in range(6):\n        H[k, (k + 1) % 6] = H[(k + 1) % 6, k] = b\n    Sig = np.zeros((6, 6), dtype=complex)\n    Sig[i, i] += -0.5j * gamma\n    Sig[j, j] += -0.5j * gamma\n    G = np.linalg.inv((E + 1e-9j) * np.eye(6) - H - Sig)     # tiny eta: orbitals with nodes on both contacts stay sharp\n    return gamma ** 2 * abs(G[i, j]) ** 2",
+   "starter": "import numpy as np\n\ndef benzene_T(E, i, j, gamma=0.3):\n    return 0.0",
+   "tests": "import numpy as np\npara, meta, ortho = benzene_T(0.0, 0, 3), benzene_T(0.0, 0, 2), benzene_T(0.0, 0, 1)\ncheck(meta < 1e-12, f\"meta: destructive interference at the gap centre, T = {meta:.1e}\")\ncheck(abs(para / ortho - 1) < 0.05, f\"para and ortho are equal at E = 0: |G_03| = |G_01| = 1/(2|beta|) (ratio {para / ortho:.3f})\")\ncheck(benzene_T(1.0, 0, 2) > 1e-4, \"meta transmission is not zero away from the gap centre: an antiresonance, not a gap\")\ncheck(abs(max(benzene_T(E, 0, 3) for E in np.linspace(-5.6, -5.2, 4001)) - 1) < 1e-3, \"on resonance with the lowest orbital (E = 2 beta) para transmits perfectly\")"
   }
  ],
  "challenges": []

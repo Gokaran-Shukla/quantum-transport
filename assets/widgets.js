@@ -617,6 +617,29 @@
     redraw([cv], draw); draw();
   };
 
+  W.qibenzene = function (el) {
+    const b = head(el, "Quantum interference in benzene",
+      "Hückel benzene (β = −2.7 eV) with wide-band leads (broadening Γ) attached to atom 1 and to the ortho, meta or para atom. Meta connection puts both contacts on the same sublattice: the paths cancel at the gap centre and the transmission has an antiresonance.");
+    const s = sliders(b, [["g", "lead broadening Γ (eV)", 0.02, 1.5, 0.01, 0.3], ["ef", "Fermi level E_F (eV)", -2, 2, 0.05, 0]], draw);
+    const cv = canvas(b, 620, 270), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function Tcalc(E, j, g) { // solve (E - H - Sigma) x = e_j by complex Gaussian elimination; G_0j = x_0
+      const n = 6, A = [];
+      for (let r = 0; r < n; r++) { A.push([]); for (let c = 0; c < n; c++) A[r].push([(r === c ? E : 0) + (((Math.abs(r - c) === 1) || (Math.abs(r - c) === 5)) ? 2.7 : 0), 0]); A[r].push([r === j ? 1 : 0, 0]); }
+      A[0][0][1] += g / 2; A[j][j][1] += g / 2;
+      for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (C.abs2(A[r][c]) > C.abs2(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]];
+        for (let r = c + 1; r < n; r++) { const f = C.div(A[r][c], A[c][c]); for (let k = c; k <= n; k++) A[r][k] = C.sub(A[r][k], C.mul(f, A[c][k])); } }
+      const x = new Array(n);
+      for (let r = n - 1; r >= 0; r--) { let acc = A[r][n]; for (let k = r + 1; k < n; k++) acc = C.sub(acc, C.mul(A[r][k], x[k])); x[r] = C.div(acc, A[r][r]); }
+      return g * g * C.abs2(x[0]);
+    }
+    function draw() {
+      const v = s.get(), Es = linspace(-7, 7, 561), cons = [["ortho", 1], ["meta", 2], ["para", 3]];
+      plot(cv, { xlim: [-7, 7], ylim: [1e-6, 1.5], logy: true, xlabel: "energy E (eV)", ylabel: "transmission T(E)", series: cons.map(([nm, j]) => ({ x: Es, y: Es.map((E) => Math.max(Tcalc(E, j, v.g), 1e-12)), label: nm })), vlines: [{ x: v.ef, label: "E_F" }] });
+      out.innerHTML = "At E_F: " + cons.map(([nm, j]) => `${nm} T = ${Tcalc(v.ef, j, v.g).toExponential(2)}`).join(", ") + ". Move E_F towards a molecular level and the meta suppression weakens: the zero sits exactly at the gap centre.";
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
