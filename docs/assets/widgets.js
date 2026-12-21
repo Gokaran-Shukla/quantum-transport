@@ -495,6 +495,29 @@
     redraw([cv], draw); draw();
   };
 
+  function erfc(x) { const z = Math.abs(x), t = 1 / (1 + 0.5 * z); const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? r : 2 - r; }
+  W.smearing = function (el) {
+    const b = head(el, "Smearing functions",
+      "Occupation f(x) against x = (ε − μ)/σ for the four common schemes. Methfessel–Paxton overshoots above 1 and below 0; cold (Marzari–Vanderbilt) smearing is asymmetric but never negative. The right panel shows the error of a smeared band-energy integral for a free-electron-like 1D band as σ shrinks.");
+    const s = sliders(b, [["sig", "smearing σ (eV) for the right panel marker", 0.01, 0.5, 0.01, 0.1]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-row"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 250), c2 = canvas(wrap, 320, 250), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const fd = (x) => 1 / (Math.exp(x) + 1), ga = (x) => 0.5 * erfc(x), mp = (x) => 0.5 * erfc(x) - x * Math.exp(-x * x) / (2 * Math.sqrt(PI));
+    const mv = (x) => { const y = x + 1 / Math.SQRT2; return 0.5 * erfc(y) + Math.exp(-y * y) / Math.sqrt(2 * PI); };
+    const fns = [["Fermi–Dirac", fd], ["Gaussian", ga], ["Methfessel–Paxton 1", mp], ["cold (MV)", mv]];
+    // energy of states eps in [-1,1] eV (flat DOS times eps^2 weight to make it nontrivial), mu = 0.2
+    function Eerr(f, sg) { const n = 4000; let e = 0, e0 = 0; for (let i = 0; i < n; i++) { const x = -1 + 2 * (i + 0.5) / n, g = 1 + x * x; e += g * x * f((x - 0.2) / sg); e0 += g * x * (x < 0.2 ? 1 : 0); } return Math.abs(e - e0) * 2 / n; }
+    function draw() {
+      const xs = linspace(-4, 4, 300);
+      plot(c1, { xlim: [-4, 4], ylim: [-0.15, 1.15], xlabel: "x = (ε − μ)/σ", ylabel: "f(x)", series: fns.map(([n, f]) => ({ x: xs, y: xs.map(f), label: n })) });
+      const sgs = linspace(Math.log10(0.01), Math.log10(0.5), 25).map((t) => 10 ** t);
+      plot(c2, { xlim: [0.01, 0.5], ylim: [1e-9, 1], logy: true, xlabel: "σ (eV)", ylabel: "|E(σ) − E(0)|", series: fns.map(([n, f]) => ({ x: sgs, y: sgs.map((g) => Math.max(Eerr(f, g), 1e-12)), label: n })), vlines: [{ x: s.get().sig }] });
+      const g = s.get().sig;
+      out.innerHTML = `At σ = ${g.toFixed(2)} eV the band-energy errors are: ` + fns.map(([n, f]) => `${n} ${Eerr(f, g).toExponential(1)}`).join(", ") + ". Methfessel–Paxton and cold smearing cancel the leading σ² error, so a larger σ (and a coarser k-grid) gives the same accuracy.";
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
