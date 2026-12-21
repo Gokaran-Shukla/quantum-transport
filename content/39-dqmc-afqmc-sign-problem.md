@@ -45,7 +45,7 @@ def hs_check(U, dtau):
 import numpy as np
 for U, dt in ((4.0, 0.1), (8.0, 0.05), (2.0, 0.25)):
     check(hs_check(U, dt) < 1e-12, f"exact for U = {U}, dtau = {dt}")
-check(abs(np.arccosh(np.exp(0.1 * 4 / 2)) - 0.6411) < 1e-3, "lambda = arccosh(e^{0.2}) = 0.641 for U dtau = 0.4")
+check(abs(np.arccosh(np.exp(0.1 * 4 / 2)) - 0.6537) < 1e-3, "lambda = arccosh(e^{0.2}) = 0.654 for U dtau = 0.4")
 ```
 
 **Line by line.** Empty and doubly occupied states have $n_\uparrow - n_\downarrow = 0$, so the auxiliary field does nothing and the prefactor must equal $e^{-\Delta\tau U/4}$, which it does. Singly occupied states have $n_\uparrow - n_\downarrow = \pm1$ and get $\cosh\lambda\,e^{-\Delta\tau U/4} = e^{+\Delta\tau U/4}$, matching the left side. The identity is exact (no Trotter error); the field couples to the magnetisation, which is why DQMC configurations look like fluctuating local moments, and why at half filling the up- and down-spin determinants are related by symmetry.
