@@ -426,6 +426,20 @@
    "solution": "import numpy as np\n\ndef crossover_temperature(lam0, K, Lambda0=1.0):\n    if K >= 1:\n        return 0.0                                     # irrelevant or marginal: no crossover to the cut wire\n    lstar = np.log(1 / lam0) / (1 - K)                 # lambda(l) = lam0 exp((1 - K) l) reaches 1\n    return Lambda0 * np.exp(-lstar)",
    "starter": "import numpy as np\n\ndef crossover_temperature(lam0, K, Lambda0=1.0):\n    return 0.0",
    "tests": "import numpy as np\ncheck(abs(crossover_temperature(0.01, 0.5) - 1e-4) < 1e-15, \"K = 1/2: T* = lam0^2\")\nr = crossover_temperature(0.02, 0.7) / crossover_temperature(0.01, 0.7)\ncheck(abs(r - 2 ** (1 / 0.3)) < 1e-9, f\"T* scales as lam0^(1/(1-K)): doubling lam0 multiplies T* by {r:.1f}\")\ncheck(crossover_temperature(0.01, 1.2) == 0.0, \"attractive interactions: the barrier heals, no crossover\")\ncheck(crossover_temperature(0.01, 0.9) < crossover_temperature(0.01, 0.5), \"weak repulsion gives a much lower crossover temperature\")"
+  },
+  {
+   "id": "36-tensor-networks-ex1",
+   "title": "Entanglement entropy of free fermions",
+   "solution": "import numpy as np\n\ndef ee_free(L, l, N):\n    H = -(np.eye(L, k=1) + np.eye(L, k=-1))\n    e, U = np.linalg.eigh(H)\n    C = U[:, :N] @ U[:, :N].conj().T          # <c_i^dag c_j> of the filled Fermi sea\n    nu = np.linalg.eigvalsh(C[:l, :l])\n    nu = nu[(nu > 1e-12) & (nu < 1 - 1e-12)]\n    return float(-np.sum(nu * np.log(nu) + (1 - nu) * np.log(1 - nu)))",
+   "starter": "import numpy as np\n\ndef ee_free(L, l, N):\n    return 0.0",
+   "tests": "import numpy as np\nimport qt\ncheck(ee_free(20, 10, 0) == 0 and ee_free(20, 10, 20) == 0, \"empty and full chains are product states\")\nL = 200\nls = np.arange(20, 181, 10)\nS = np.array([ee_free(L, l, L // 2) for l in ls])\nx = np.log(2 * L / np.pi * np.sin(np.pi * ls / L))\nc = 6 * np.polyfit(x, S, 1)[0]\ncheck(abs(c - 1) < 0.05, f\"central charge from the fit: c = {c:.3f} (free fermions: 1)\")\ncheck(ee_free(4, 2, 2) > 0.3, \"half-filled four-site chain: finite entanglement across the middle\")"
+  },
+  {
+   "id": "36-tensor-networks-ex2",
+   "title": "Schmidt values and optimal truncation",
+   "solution": "import numpy as np\n\ndef schmidt(psi, nA, d=2):\n    M = np.asarray(psi).reshape(d ** nA, -1)\n    return np.linalg.svd(M, compute_uv=False)\n\ndef truncate(psi, nA, chi, d=2):\n    M = np.asarray(psi).reshape(d ** nA, -1)\n    U, s, Vh = np.linalg.svd(M, full_matrices=False)\n    disc = float(np.sum(s[chi:] ** 2))\n    Mt = (U[:, :chi] * s[:chi]) @ Vh[:chi]\n    out = Mt.reshape(-1)\n    return out / np.linalg.norm(out), disc",
+   "starter": "import numpy as np\n\ndef schmidt(psi, nA, d=2):\n    return np.array([1.0])\n\ndef truncate(psi, nA, chi, d=2):\n    return psi, 0.0",
+   "tests": "import numpy as np\nimport qt\nprod = np.kron(np.kron([1, 0], [0.6, 0.8]), np.kron([1, 1] / np.sqrt(2), [0, 1]))\ncheck(np.sum(schmidt(prod, 2) > 1e-12) == 1, \"a product state has a single Schmidt value\")\nrng = np.random.default_rng(1)\npsi = rng.standard_normal(2 ** 10) + 1j * rng.standard_normal(2 ** 10); psi /= np.linalg.norm(psi)\ns = schmidt(psi, 5)\ncheck(abs(-np.sum(s ** 2 * np.log(s ** 2)) - qt.entanglement_entropy(psi, 5, 10)) < 1e-10, \"entropy agrees with the course library\")\npt, w = truncate(psi, 5, 8)\ncheck(abs(1 - abs(np.vdot(pt, psi)) ** 2 - w) < 1e-10, \"infidelity of the optimal truncation = discarded weight\")\ncheck(w > 0.3, f\"a random state is not compressible: keeping 8 of 32 Schmidt values loses {w:.2f} of the weight\")"
   }
  ],
  "challenges": []
