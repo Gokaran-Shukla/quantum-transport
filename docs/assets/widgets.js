@@ -465,6 +465,36 @@
     redraw([cv], draw); draw();
   };
 
+  function jacobiEig(Ain) { // real symmetric eigenvalues (small matrices)
+    const n = Ain.length, A = Ain.map((r) => Float64Array.from(r));
+    for (let sw = 0; sw < 60; sw++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j]; if (off < 1e-20) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(A[p][q]) < 1e-14) continue; const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s2 = t * c;
+        for (let k = 0; k < n; k++) { const a1 = A[k][p], a2 = A[k][q]; A[k][p] = c * a1 - s2 * a2; A[k][q] = s2 * a1 + c * a2; } for (let k = 0; k < n; k++) { const a1 = A[p][k], a2 = A[q][k]; A[p][k] = c * a1 - s2 * a2; A[q][k] = s2 * a1 + c * a2; } } }
+    return A.map((r, i) => r[i]).sort((a, b) => a - b);
+  }
+  W._util.jacobiEig = jacobiEig;
+  W.pwconv = function (el) {
+    const b = head(el, "Plane-wave convergence and why pseudopotentials are smooth",
+      "A 1D crystal (lattice constant 3 bohr) of Gaussian wells −V₀exp(−x²/2σ²). The lowest band energy at k = 0 is computed with all plane waves below a cutoff. Narrow (σ small, 'hard') wells — like a bare nucleus — need many plane waves; smoothing the well, as a pseudopotential does, makes convergence fast.");
+    const s = sliders(b, [["sig", "well width σ (bohr)", 0.08, 1, 0.01, 0.6], ["V0", "depth V₀ (Ha)", 0.5, 20, 0.5, 2]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const a = 3;
+    function E0(sig, V0, nG) { // G = 2 pi m / a, m = -nG..nG ; V(G) = -V0 sig sqrt(2 pi)/a exp(-G^2 sig^2 /2)
+      const ms = []; for (let m = -nG; m <= nG; m++) ms.push(m);
+      const H = ms.map((m) => ms.map((m2) => { const g = (2 * PI * (m - m2)) / a; return -V0 * sig * Math.sqrt(2 * PI) / a * Math.exp(-g * g * sig * sig / 2) + (m === m2 ? 0.5 * (2 * PI * m / a) ** 2 : 0); }));
+      return jacobiEig(H)[0];
+    }
+    function draw() {
+      const v = s.get(), ns = [1, 2, 3, 4, 6, 8, 10, 13, 16, 20];
+      const Es = ns.map((n) => E0(v.sig, v.V0, n)), ref = E0(v.sig, v.V0, 26);
+      const ecut = ns.map((n) => 0.5 * (2 * PI * n / a) ** 2), err = Es.map((e) => Math.max(e - ref, 1e-12));
+      plot(cv, { xlim: [0, Math.max(...ecut)], ylim: [1e-10, 10], logy: true, xlabel: "cutoff E_cut (Ha)", ylabel: "error of lowest band (Ha)", series: [{ x: ecut, y: err, points: true, r: 4 }, { x: ecut, y: err }], hlines: [{ y: 1e-3, label: "1 mHa" }] });
+      const need = ecut.find((_, i) => err[i] < 1e-3);
+      out.innerHTML = `Converged lowest band energy ≈ ${ref.toFixed(5)} Ha. Cutoff needed for 1 mHa accuracy: <b>${need ? need.toFixed(0) + " Ha" : "> " + Math.max(...ecut).toFixed(0) + " Ha"}</b>. The error falls like the Fourier transform of the potential, exp(−G²σ²/2): halving σ quadruples the required cutoff. Real nuclei (σ → 0 with a Coulomb singularity) make all-electron plane-wave calculations impractical, which is why every plane-wave code uses pseudopotentials or PAW.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
