@@ -640,6 +640,39 @@
     redraw([cv], draw); draw();
   };
 
+  W.coulombdiamond = function (el) {
+    const b = head(el, "Coulomb diamonds of a spin-degenerate level",
+      "Sequential-tunnelling dI/dV (colour, log scale) of a single orbital with charging energy U, versus gate voltage V_g (horizontal) and bias V (vertical, symmetric). Inside the white diamonds the charge is frozen. Make the couplings asymmetric to see the spin-degeneracy rectification: the edges become unequal in brightness for the two bias signs.");
+    const s = sliders(b, [["U", "charging energy U (meV)", 2, 20, 0.5, 10], ["kT", "temperature k_BT (meV)", 0.05, 2, 0.05, 0.3], ["asym", "coupling asymmetry Γ_L/Γ_R", 0.1, 10, 0.1, 1]], draw);
+    const cv = canvas(b, 620, 380), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const f = (x) => 1 / (1 + Math.exp(Math.max(-700, Math.min(700, x))));
+    function current(V, Vg, v) {
+      const gL = Math.sqrt(v.asym), gR = 1 / Math.sqrt(v.asym), a1 = -Vg, a2 = -Vg + v.U, kT = v.kT;
+      const fL1 = f((a1 - V / 2) / kT), fR1 = f((a1 + V / 2) / kT), fL2 = f((a2 - V / 2) / kT), fR2 = f((a2 + V / 2) / kT);
+      // states 0, 1 (either spin, combined weight), 2 ; rates
+      const r01 = 2 * (gL * fL1 + gR * fR1), r10 = gL * (1 - fL1) + gR * (1 - fR1), r12 = gL * fL2 + gR * fR2, r21 = 2 * (gL * (1 - fL2) + gR * (1 - fR2));
+      // detailed stationary: P1 = P0 r01/r10 ; P2 = P1 r12/r21
+      let p0 = 1, p1 = r10 > 0 ? r01 / r10 : 1e12, p2 = r21 > 0 ? p1 * r12 / r21 : 1e12; const z = p0 + p1 + p2; p0 /= z; p1 /= z; p2 /= z;
+      return 2 * gL * fL1 * p0 - gL * (1 - fL1) * p1 + gL * fL2 * p1 - 2 * gL * (1 - fL2) * p2;
+    }
+    function draw() {
+      const v = s.get(), ctx = cv.ctx, W2 = 620, H2 = 380, L = 50, B = 36, nx = 150, ny = 110;
+      const Vgmin = -0.6 * v.U, Vgmax = 1.6 * v.U, Vmax = 1.4 * v.U;
+      ctx.clearRect(0, 0, W2, H2);
+      const dx = (W2 - L - 10) / nx, dy = (H2 - B - 10) / ny; let gmax = 1e-12; const Gm = [];
+      for (let i = 0; i < nx; i++) { Gm.push([]); const Vg = Vgmin + (i + 0.5) * (Vgmax - Vgmin) / nx;
+        for (let j = 0; j < ny; j++) { const V = -Vmax + (j + 0.5) * 2 * Vmax / ny, h = 1e-3 * v.U; const g = (current(V + h, Vg, v) - current(V - h, Vg, v)) / (2 * h); Gm[i].push(g); gmax = Math.max(gmax, Math.abs(g)); } }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const t = Math.max(0, Math.min(1, 1 + Math.log10(Math.abs(Gm[i][j]) / gmax + 1e-12) / 2.2)); const r = Math.round(255 - 220 * t), gg = Math.round(255 - 170 * t), bb = Math.round(255 - 60 * t);
+        ctx.fillStyle = `rgb(${r},${gg},${bb})`; ctx.fillRect(L + i * dx, 10 + (ny - 1 - j) * dy, dx + 0.6, dy + 0.6); }
+      ctx.fillStyle = css("--ink"); ctx.font = "12px system-ui"; ctx.fillText("gate voltage V_g (meV)", W2 / 2 - 60, H2 - 6); ctx.save(); ctx.translate(14, H2 / 2 + 30); ctx.rotate(-PI / 2); ctx.fillText("bias V (meV)", 0, 0); ctx.restore();
+      ctx.font = "11px system-ui"; [Vgmin, 0, v.U, Vgmax].forEach((x) => ctx.fillText(x.toFixed(1), L + (x - Vgmin) / (Vgmax - Vgmin) * (W2 - L - 10) - 8, H2 - 22));
+      [-Vmax, 0, Vmax].forEach((y) => ctx.fillText(y.toFixed(1), 18, 10 + (1 - (y + Vmax) / (2 * Vmax)) * (H2 - B - 10) + 4));
+      const Ip = current(1.2 * v.U, 0.5 * v.U, v), Im = current(-1.2 * v.U, 0.5 * v.U, v);
+      out.innerHTML = `Diamond height = U = ${v.U.toFixed(1)} meV (zero-bias peaks at V_g = 0 and V_g = U). At V = ±1.2U in the middle of the diamond, |I(+)/I(−)| = <b>${Math.abs(Ip / Im).toFixed(2)}</b>; asymmetric coupling plus spin degeneracy makes the current rectify.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");

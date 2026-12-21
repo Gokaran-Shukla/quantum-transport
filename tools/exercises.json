@@ -356,6 +356,13 @@
    "solution": "import numpy as np\n\ndef benzene_T(E, i, j, gamma=0.3, b=-2.7):\n    H = np.zeros((6, 6))\n    for k in range(6):\n        H[k, (k + 1) % 6] = H[(k + 1) % 6, k] = b\n    Sig = np.zeros((6, 6), dtype=complex)\n    Sig[i, i] += -0.5j * gamma\n    Sig[j, j] += -0.5j * gamma\n    G = np.linalg.inv((E + 1e-9j) * np.eye(6) - H - Sig)     # tiny eta: orbitals with nodes on both contacts stay sharp\n    return gamma ** 2 * abs(G[i, j]) ** 2",
    "starter": "import numpy as np\n\ndef benzene_T(E, i, j, gamma=0.3):\n    return 0.0",
    "tests": "import numpy as np\npara, meta, ortho = benzene_T(0.0, 0, 3), benzene_T(0.0, 0, 2), benzene_T(0.0, 0, 1)\ncheck(meta < 1e-12, f\"meta: destructive interference at the gap centre, T = {meta:.1e}\")\ncheck(abs(para / ortho - 1) < 0.05, f\"para and ortho are equal at E = 0: |G_03| = |G_01| = 1/(2|beta|) (ratio {para / ortho:.3f})\")\ncheck(benzene_T(1.0, 0, 2) > 1e-4, \"meta transmission is not zero away from the gap centre: an antiresonance, not a gap\")\ncheck(abs(max(benzene_T(E, 0, 3) for E in np.linspace(-5.6, -5.2, 4001)) - 1) < 1e-3, \"on resonance with the lowest orbital (E = 2 beta) para transmits perfectly\")"
+  },
+  {
+   "id": "30-coulomb-blockade-ex1",
+   "title": "Spin degeneracy makes the current rectify",
+   "solution": "import numpy as np\n\ndef uinf_current(gL, gR):\n    def solve(gin, gout):\n        M = np.array([[-2 * gin, gout, gout],\n                      [gin, -gout, 0.0],\n                      [gin, 0.0, -gout]])\n        A = np.vstack([M, np.ones(3)])\n        P = np.linalg.lstsq(A, np.array([0, 0, 0, 1.0]), rcond=None)[0]\n        return 2 * gin * P[0]                    # electrons entering from the source lead per unit time\n    return solve(gL, gR), -solve(gR, gL)",
+   "starter": "import numpy as np\n\ndef uinf_current(gL, gR):\n    return 0.0, 0.0",
+   "tests": "import numpy as np\nimport qt\nIp, Im = uinf_current(1.0, 0.2)\ncheck(abs(Ip - 2 * 1.0 * 0.2 / (2 * 1.0 + 0.2)) < 1e-12, \"I(+) = 2 gL gR / (2 gL + gR)\")\ncheck(abs(Im + 2 * 1.0 * 0.2 / (2 * 0.2 + 1.0)) < 1e-12, \"I(-) = -2 gL gR / (gL + 2 gR)\")\ncheck(abs(Ip / Im) < 0.7, f\"asymmetric coupling + spin degeneracy -> rectification ratio |I+/I-| = {abs(Ip / Im):.3f}\")\nIq, _ = qt.master_equation_dot(1.0, 0.0, 50.0, gL=1.0, gR=0.2, kT=0.005)\ncheck(abs(Iq - Ip) < 1e-6, \"agrees with the library's master equation for a level deep in the window with large U\")\ncheck(abs(sum(uinf_current(0.5, 0.5))) < 1e-12, \"symmetric coupling: no rectification\")"
   }
  ],
  "challenges": []
