@@ -524,6 +524,20 @@
    "solution": "import numpy as np\n\ndef kern(A, B, ell, sf):\n    d2 = (((A[:, None, :] - B[None, :, :]) / ell) ** 2).sum(-1)\n    return sf ** 2 * np.exp(-0.5 * d2)\n\ndef gp_predict(X, y, Xs, ell, sf=1.0, sn=1e-6):\n    K = kern(X, X, ell, sf) + sn ** 2 * np.eye(len(X))\n    L = np.linalg.cholesky(K)\n    alpha = np.linalg.solve(L.T, np.linalg.solve(L, y))\n    Ks = kern(Xs, X, ell, sf)\n    mu = Ks @ alpha\n    v = np.linalg.solve(L, Ks.T)\n    var = sf ** 2 - np.sum(v * v, axis=0)\n    return mu, np.sqrt(np.clip(var, 0, None))",
    "starter": "import numpy as np\n\ndef gp_predict(X, y, Xs, ell, sf=1.0, sn=1e-6):\n    return np.zeros(len(Xs)), np.ones(len(Xs))",
    "tests": "import numpy as np\nX = np.linspace(0, 2 * np.pi, 8)[:, None]; y = np.sin(X[:, 0])\nXs = np.linspace(0, 2 * np.pi, 101)[:, None]\nmu, sd = gp_predict(X, y, Xs, ell=1.2)\ncheck(np.max(abs(mu - np.sin(Xs[:, 0]))) < 0.02, \"8 samples are enough to learn sin x to 2 %\")\nmu_t, sd_t = gp_predict(X, y, X, ell=1.2)\ncheck(np.max(sd_t) < 1e-3 and np.max(abs(mu_t - y)) < 1e-6, \"the posterior passes through the data with ~zero uncertainty there\")\nfar, sdf = gp_predict(X, y, np.array([[12.0]]), ell=1.2)\ncheck(sdf[0] > 0.99 and abs(far[0]) < 0.05, \"far from the data the GP reverts to the prior: mean 0, full uncertainty\")"
+  },
+  {
+   "id": "43-workflows-capstone-ex1",
+   "title": "Landauer units and conductances",
+   "solution": "import numpy as np\n\nG0_uS = 2 * (1.602176634e-19) ** 2 / 6.62607015e-34 * 1e6      # 2e^2/h in microsiemens\n\ndef landauer_units(Es_eV, T, V):\n    Es, T = np.asarray(Es_eV, dtype=float), np.asarray(T, dtype=float)\n    window = np.abs(Es) <= abs(V) / 2\n    return np.sign(V) * G0_uS * np.trapezoid(np.where(window, T, 0.0), Es)   # (2e/h) x eV = G0 x volts -> uA\n\ndef conductance_uS(T_EF):\n    return G0_uS * T_EF",
+   "starter": "import numpy as np\n\ndef landauer_units(Es_eV, T, V):\n    return 0.0\n\ndef conductance_uS(T_EF):\n    return 0.0",
+   "tests": "import numpy as np\nE = np.linspace(-2, 2, 40001)\ncheck(abs(conductance_uS(1.0) - 77.4809) < 1e-3, \"one spin-degenerate channel: G0 = 77.48 uS\")\ncheck(abs(landauer_units(E, np.ones_like(E), 0.1) - 7.748) < 1e-2, \"a perfect channel at 0.1 V carries 7.75 uA\")\ncheck(abs(landauer_units(E, np.ones_like(E), -0.1) + 7.748) < 1e-2, \"reversing the bias reverses the current\")\nT = np.where(abs(E - 0.3) < 0.01, 1.0, 0.0)\ncheck(landauer_units(E, T, 0.5) < 1e-9 and abs(landauer_units(E, T, 0.7) - 0.02 * 77.48) < 0.02, \"a resonance at 0.3 eV contributes only once V/2 exceeds 0.3 eV\")"
+  },
+  {
+   "id": "43-workflows-capstone-ex2",
+   "title": "A convergence driver",
+   "solution": "def converge(f, params, tol):\n    history, prev = [], None\n    for p in params:\n        val = f(p)\n        history.append((p, val))\n        if prev is not None and abs(val - prev) < tol:\n            return p, val, history\n        prev = val\n    return params[-1], history[-1][1], history",
+   "starter": "def converge(f, params, tol):\n    return params[-1], f(params[-1]), []",
+   "tests": "import numpy as np\na, V0, sig = 3.0, 2.0, 0.6\ndef lowest(nG):\n    m = np.arange(-nG, nG + 1); G = 2 * np.pi * m / a; dG = G[:, None] - G[None, :]\n    H = -V0 * sig * np.sqrt(2 * np.pi) / a * np.exp(-dG ** 2 * sig ** 2 / 2) + np.diag(0.5 * G ** 2)\n    return np.linalg.eigvalsh(H)[0]\np, val, hist = converge(lowest, [1, 2, 3, 4, 5, 6, 8, 10], 1e-5)\ncheck(abs(val - lowest(30)) < 2e-5, f\"converged value {val:.6f} at nG = {p}\")\ncheck(len(hist) < 8, \"stops as soon as the tolerance is met\")\np2, val2, hist2 = converge(lambda n: 1.0 / n, [1, 2, 3], 1e-9)\ncheck(p2 == 3 and len(hist2) == 3, \"returns the last point when the tolerance is never met\")"
   }
  ],
  "challenges": []

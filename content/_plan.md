@@ -30,7 +30,7 @@ Undergraduate quantum mechanics (Schrödinger equation, operators, perturbation 
 | **Full course** | 8–10 h a week, about 10 months | Every module in order, every exercise and project |
 | **Device modelling (DFT + NEGF)** | 6 h a week, 4 months | 01–02, 04, 06, 08–10, 14, 16–22, 24, 43 |
 | **Mesoscopic and topological physics** | 6 h a week, 3 months | 01–08, 11–13, 35 |
-| **Strongly correlated electrons** | 8 h a week, 5 months | 03–05, 08–09, 16–17, 23, 30–36, 37, 39–40 |
+| **Strongly correlated electrons** | 8 h a week, 5 months | 03–05, 08–09, 16–17, 23, 30–37, 39–40 |
 | **Electronic-structure methods** | 8 h a week, 5 months | 03, 16–21, 23, 26–28, 37–39 |
 | **Exam revision** | 2 weeks | The quizzes in the Practice Arena (review deck), the cheat sheet, and the challenge questions |
 
