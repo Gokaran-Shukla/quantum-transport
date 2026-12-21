@@ -328,6 +328,20 @@
    "solution": "import numpy as np\n\ndef cid_energy(N, K, Delta):\n    M = np.zeros((N + 1, N + 1))\n    M[0, 1:] = M[1:, 0] = K            # reference couples to each fragment's double excitation\n    M[np.arange(1, N + 1), np.arange(1, N + 1)] = 2 * Delta\n    return np.linalg.eigvalsh(M)[0]",
    "starter": "import numpy as np\n\ndef cid_energy(N, K, Delta):\n    return 0.0",
    "tests": "import numpy as np\nK, D = 0.2, 1.0\nE1 = D - np.sqrt(D ** 2 + K ** 2)\ncheck(abs(cid_energy(1, K, D) - E1) < 1e-12, \"for one fragment CID is full CI\")\nfor N in (2, 10, 100):\n    check(abs(cid_energy(N, K, D) - (D - np.sqrt(D ** 2 + N * K ** 2))) < 1e-10, f\"closed form holds for N = {N}\")\nr = cid_energy(100, K, D) / (100 * E1)\ncheck(r < 0.7, f\"for 100 fragments CID recovers only {100 * r:.0f}% of the correlation energy\")"
+  },
+  {
+   "id": "28-multireference-methods-ex1",
+   "title": "The Hubbard dimer: exact two-configuration ground state",
+   "solution": "import numpy as np\n\ndef dimer(U, t=1.0):\n    M = np.array([[-2 * t + U / 2, U / 2], [U / 2, 2 * t + U / 2]])\n    w, V = np.linalg.eigh(M)\n    cg, cu = V[0, 0], V[1, 0]\n    return w[0], (2 * cg ** 2, 2 * cu ** 2)",
+   "starter": "import numpy as np\n\ndef dimer(U, t=1.0):\n    return 0.0, (2.0, 0.0)",
+   "tests": "import numpy as np\nfor U in (0.5, 4.0, 20.0):\n    E, n = dimer(U)\n    check(abs(E - (U / 2 - np.sqrt(U ** 2 / 4 + 4))) < 1e-12, f\"exact energy at U = {U}\")\nE, n = dimer(0.0)\ncheck(abs(n[0] - 2) < 1e-12, \"U = 0: a single determinant (occupations 2, 0)\")\nE, n = dimer(100.0)\ncheck(abs(n[0] - 1) < 0.05 and abs(n[1] - 1) < 0.05, \"U >> t: occupations approach 1, 1 (two localised spins, a perfect diradical)\")\ncheck(abs(sum(dimer(3.0)[1]) - 2) < 1e-12, \"occupations sum to the number of electrons\")"
+  },
+  {
+   "id": "28-multireference-methods-ex2",
+   "title": "Complete-active-space CI",
+   "solution": "import numpy as np\nimport qt\n\ndef casci(h, eri, ncore, ncas, nelecas):\n    c = slice(0, ncore); a = slice(ncore, ncore + ncas)\n    Ecore = 2 * np.trace(h[c, c]) + 2 * np.einsum(\"iijj\", eri[c, c, c, c]) - np.einsum(\"ijji\", eri[c, c, c, c])\n    heff = h[a, a] + 2 * np.einsum(\"tuii->tu\", eri[a, a, c, c]) - np.einsum(\"tiiu->tu\", eri[a, c, c, a])\n    E, _, _ = qt.fci(heff, eri[a, a, a, a], nelecas // 2, nelecas // 2)\n    return Ecore + E[0]",
+   "starter": "import numpy as np\nimport qt\n\ndef casci(h, eri, ncore, ncas, nelecas):\n    return 0.0",
+   "tests": "import numpy as np\nimport qt\nS, H, eri, En = qt.sto3g_hydrogens(np.arange(4) * 2.0)\nr = qt.rhf(S, H, eri, 4); C = r[\"C\"]\nh, g = C.T @ H @ C, qt.mo_eri(eri, C)\nEfci = qt.fci(h, g, 2, 2)[0][0]\ncheck(abs(casci(h, g, 0, 4, 4) - Efci) < 1e-10, \"CAS(4,4) over all orbitals is full CI\")\ncheck(abs(casci(h, g, 2, 0, 0) - r[\"E_el\"]) < 1e-10, \"an empty active space with all electrons in the core is RHF\")\nE22 = casci(h, g, 1, 2, 2)\ncheck(Efci < E22 < r[\"E_el\"], f\"CAS(2,2) lies between FCI and RHF: {Efci + En:.5f} < {E22 + En:.5f} < {r['E_el'] + En:.5f}\")"
   }
  ],
  "challenges": []

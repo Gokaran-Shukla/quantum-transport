@@ -536,6 +536,124 @@ def hubbard_spinorbital(L, U, t=1.0, periodic=True):
     return h, phys - phys.transpose(0, 1, 3, 2), C
 
 
+def sto3g_hydrogens(coords, zeta=1.24):
+    """STO-3G integrals for any number of hydrogen atoms at the given positions (bohr), shape (n, 3) or (n,) on a line.
+
+    Returns S, Hcore, eri (chemists' notation, AO basis) and the nuclear repulsion energy."""
+    X = np.asarray(coords, dtype=float)
+    if X.ndim == 1:
+        X = np.c_[X, np.zeros(len(X)), np.zeros(len(X))]
+    n = len(X)
+    a = _STO3G_A * zeta ** 2
+    d = _STO3G_D * (2 * a / np.pi) ** 0.75
+    S = np.zeros((n, n)); T = np.zeros((n, n)); V = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            for p in range(3):
+                for q in range(3):
+                    g = a[p] + a[q]; ab2 = np.sum((X[i] - X[j]) ** 2); K = np.exp(-a[p] * a[q] / g * ab2)
+                    P = (a[p] * X[i] + a[q] * X[j]) / g; s = (np.pi / g) ** 1.5 * K; dd = d[p] * d[q]
+                    S[i, j] += dd * s
+                    T[i, j] += dd * a[p] * a[q] / g * (3 - 2 * a[p] * a[q] / g * ab2) * s
+                    for C in X:
+                        V[i, j] += dd * (-2 * np.pi / g * K * _boys0(g * np.sum((P - C) ** 2)))
+    # primitive-pair data for the two-electron integrals
+    pairs = {}
+    for i in range(n):
+        for j in range(n):
+            lst = []
+            for p in range(3):
+                for q in range(3):
+                    g = a[p] + a[q]
+                    lst.append((g, (a[p] * X[i] + a[q] * X[j]) / g, d[p] * d[q] * np.exp(-a[p] * a[q] / g * np.sum((X[i] - X[j]) ** 2))))
+            pairs[i, j] = lst
+    eri = np.zeros((n, n, n, n))
+    for i in range(n):
+        for j in range(i + 1):
+            for k in range(n):
+                for l in range(k + 1):
+                    if i * (i + 1) // 2 + j < k * (k + 1) // 2 + l:
+                        continue
+                    tot = 0.0
+                    for g1, P, c1 in pairs[i, j]:
+                        for g2, Q, c2 in pairs[k, l]:
+                            tot += c1 * c2 * 2 * np.pi ** 2.5 / (g1 * g2 * np.sqrt(g1 + g2)) * _boys0(g1 * g2 / (g1 + g2) * np.sum((P - Q) ** 2))
+                    for (p, q, r, s_) in ((i, j, k, l), (j, i, k, l), (i, j, l, k), (j, i, l, k), (k, l, i, j), (l, k, i, j), (k, l, j, i), (l, k, j, i)):
+                        eri[p, q, r, s_] = tot
+    Enuc = sum(1.0 / np.linalg.norm(X[i] - X[j]) for i in range(n) for j in range(i))
+    return S, T + V, eri, Enuc
+
+
+def fci(h, eri, n_up, n_dn, nroots=1):
+    """Determinant full CI for a spin-free Hamiltonian H = sum h_pq E_pq + 1/2 sum (pq|rs) (E_pq E_rs - delta_qr E_ps).
+
+    h (n x n) and eri (chemists' notation) in an orthonormal orbital basis. Returns (energies, vectors, dets), where
+    dets is a list of (alpha bit string, beta bit string). Practical up to about 10 orbitals."""
+    from itertools import combinations
+    n = len(h)
+    sa = [sum(1 << i for i in c) for c in combinations(range(n), n_up)]
+    sb = [sum(1 << i for i in c) for c in combinations(range(n), n_dn)]
+    dets = [(x, y) for x in sa for y in sb]
+    index = {dd: i for i, dd in enumerate(dets)}
+    def apply(op_list, det):
+        """apply a product of (orbital, spin, create?) operators (rightmost first) to a determinant; return (sign, det) or None"""
+        a_, b_ = det; sign = 1
+        for orb, spin, cr in reversed(op_list):
+            pos = orb + (0 if spin == 0 else n)
+            full = a_ | (b_ << n)
+            occ = (full >> pos) & 1
+            if cr == occ:
+                return None
+            sign *= (-1) ** bin(full & ((1 << pos) - 1)).count("1")
+            full ^= (1 << pos)
+            a_, b_ = full & ((1 << n) - 1), full >> n
+        return sign, (a_, b_)
+    dim = len(dets)
+    H = np.zeros((dim, dim))
+    for c, det in enumerate(dets):
+        for p in range(n):
+            for q in range(n):
+                if abs(h[p, q]) > 1e-14:
+                    for sg in (0, 1):
+                        r = apply([(p, sg, 1), (q, sg, 0)], det)
+                        if r: H[index[r[1]], c] += r[0] * h[p, q]
+        for p in range(n):
+            for q in range(n):
+                for r_ in range(n):
+                    for s_ in range(n):
+                        v = eri[p, q, r_, s_]
+                        if abs(v) < 1e-14:
+                            continue
+                        for sg in (0, 1):
+                            for tg in (0, 1):
+                                res = apply([(p, sg, 1), (r_, tg, 1), (s_, tg, 0), (q, sg, 0)], det)
+                                if res: H[index[res[1]], c] += 0.5 * res[0] * v
+    w, U = np.linalg.eigh(H)
+    return w[:nroots], U[:, :nroots], dets
+
+
+def fci_rdm1(vec, dets, n):
+    """Spin-summed one-particle density matrix gamma_pq = <a+_p a_q> from an FCI vector (see fci)."""
+    index = {dd: i for i, dd in enumerate(dets)}
+    g = np.zeros((n, n))
+    for c, (a_, b_) in enumerate(dets):
+        if abs(vec[c]) < 1e-14:
+            continue
+        for sg, st in ((0, a_), (1, b_)):
+            for q in range(n):
+                if not (st >> q) & 1:
+                    continue
+                s1 = (-1) ** bin(st & ((1 << q) - 1)).count("1"); st2 = st ^ (1 << q)
+                for p in range(n):
+                    if (st2 >> p) & 1:
+                        continue
+                    s2 = (-1) ** bin(st2 & ((1 << p) - 1)).count("1"); st3 = st2 | (1 << p)
+                    new = (st3, b_) if sg == 0 else (a_, st3)
+                    # the sign from the alpha string when acting on beta is (-1)^(N_alpha) twice: cancels
+                    g[p, q] += vec[index[new]] * vec[c] * s1 * s2
+    return g
+
+
 def lanczos(H, v0=None, m=60, seed=0):
     """Lanczos ground-state energy with m Krylov vectors (full reorthogonalisation). H: matrix or matvec callable."""
     mv = H if callable(H) else (lambda x: H @ x)
@@ -668,25 +786,46 @@ def sto3g_integrals(R, zeta=(1.24, 1.24), Z=(1.0, 1.0)):
     return S, Tm + Vm, eri, Enuc
 
 
-def rhf(S, Hcore, eri, n_el, maxit=100, tol=1e-10):
-    """Restricted Hartree-Fock (Roothaan-Hall) with symmetric orthogonalisation. Returns dict(E_el, eps, C, P)."""
+def rhf(S, Hcore, eri, n_el, maxit=300, tol=1e-10, diis=8):
+    """Restricted Hartree-Fock (Roothaan-Hall) with symmetric orthogonalisation and DIIS on the commutator FPS - SPF.
+
+    Returns dict(E_el, eps, C, P, F, iterations, converged). E_el is consistent with the returned density."""
     s, U = np.linalg.eigh(S)
     X = U @ np.diag(s ** -0.5) @ U.T
     nocc = n_el // 2
-    P = np.zeros_like(S)
-    E_old = 0.0
+    eps, Cp = np.linalg.eigh(X.T @ Hcore @ X)
+    C = X @ Cp
+    P = 2 * C[:, :nocc] @ C[:, :nocc].T
+    Fs, Es = [], []
+    E_old, conv = 0.0, False
     for it in range(maxit):
         J = np.einsum("pqrs,rs->pq", eri, P)
         K = np.einsum("prqs,rs->pq", eri, P)
         F = Hcore + J - 0.5 * K
-        eps, Cp = np.linalg.eigh(X.T @ F @ X)
-        C = X @ Cp
-        P = 2 * C[:, :nocc] @ C[:, :nocc].T
         E = 0.5 * np.sum(P * (Hcore + F))
-        if abs(E - E_old) < tol:
+        err = X.T @ (F @ P @ S - S @ P @ F) @ X
+        if abs(E - E_old) < tol and np.max(abs(err)) < 1e-7:
+            conv = True
             break
         E_old = E
-    return {"E_el": float(E), "eps": eps, "C": C, "P": P, "F": F, "iterations": it + 1}
+        Fs.append(F); Es.append(err); Fs, Es = Fs[-diis:], Es[-diis:]
+        if diis and len(Fs) > 1:
+            m = len(Fs)
+            B = -np.ones((m + 1, m + 1)); B[m, m] = 0
+            for i in range(m):
+                for j in range(m):
+                    B[i, j] = np.sum(Es[i] * Es[j])
+            rhs = np.zeros(m + 1); rhs[m] = -1
+            c = np.linalg.lstsq(B, rhs, rcond=None)[0][:m]
+            Fd = sum(ci * Fi for ci, Fi in zip(c, Fs))
+        else:
+            Fd = F
+        eps, Cp = np.linalg.eigh(X.T @ Fd @ X)
+        C = X @ Cp
+        P = 2 * C[:, :nocc] @ C[:, :nocc].T
+    eps, Cp = np.linalg.eigh(X.T @ F @ X)
+    C = X @ Cp
+    return {"E_el": float(E), "eps": eps, "C": C, "P": P, "F": F, "iterations": it + 1, "converged": conv}
 
 
 def mo_eri(eri, C):
