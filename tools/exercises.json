@@ -468,6 +468,20 @@
    "solution": "import numpy as np\nimport qt\n\ndef dmc_stats(dt, alpha=None, n_steps=4000):\n    _, mixed, _ = qt.dmc_harmonic(n_walkers=500, dt=dt, n_steps=n_steps, seed=0, alpha=alpha)\n    m = mixed[1000:]\n    return float(m.mean()), float(m.std())",
    "starter": "import numpy as np\nimport qt\n\ndef dmc_stats(dt, alpha=None, n_steps=4000):\n    return 0.0, 0.0",
    "tests": "import numpy as np\nE0, s0 = dmc_stats(0.01)\nE1, s1 = dmc_stats(0.01, alpha=0.4)\nE2, s2 = dmc_stats(0.01, alpha=0.5)\ncheck(abs(E1 - 0.5) < 0.01, f\"importance-sampled DMC with an imperfect trial function: E = {E1:.4f} (exact 0.5)\")\ncheck(s1 < 0.5 * s0, f\"importance sampling cuts the per-step fluctuations: {s0:.3f} -> {s1:.3f}\")\ncheck(abs(E2 - 0.5) < 1e-12 and s2 < 1e-12, \"with the exact trial function every walker has E_L = 1/2: zero variance\")"
+  },
+  {
+   "id": "39-dqmc-afqmc-sign-problem-ex1",
+   "title": "The discrete Hubbard\u2013Stratonovich identity",
+   "solution": "import numpy as np\n\ndef hs_check(U, dtau):\n    lam = np.arccosh(np.exp(dtau * U / 2))\n    nu = np.array([0, 1, 0, 1]); nd = np.array([0, 0, 1, 1])\n    lhs = np.exp(-dtau * U * (nu - 0.5) * (nd - 0.5))\n    rhs = np.exp(-dtau * U / 4) / 2 * (np.exp(lam * (nu - nd)) + np.exp(-lam * (nu - nd)))\n    return float(np.max(abs(lhs - rhs)))",
+   "starter": "import numpy as np\n\ndef hs_check(U, dtau):\n    return 1.0",
+   "tests": "import numpy as np\nfor U, dt in ((4.0, 0.1), (8.0, 0.05), (2.0, 0.25)):\n    check(hs_check(U, dt) < 1e-12, f\"exact for U = {U}, dtau = {dt}\")\ncheck(abs(np.arccosh(np.exp(0.1 * 4 / 2)) - 0.6411) < 1e-3, \"lambda = arccosh(e^{0.2}) = 0.641 for U dtau = 0.4\")"
+  },
+  {
+   "id": "39-dqmc-afqmc-sign-problem-ex2",
+   "title": "Numerically stable Green's functions",
+   "solution": "import numpy as np\n\ndef stable_G(Bs):\n    N = Bs[0].shape[0]\n    U, D, T = np.eye(N), np.ones(N), np.eye(N)\n    for B in Bs:\n        Q, R = np.linalg.qr((B @ U) * D[None, :])\n        d = np.abs(np.diag(R)); d[d == 0] = 1e-300\n        U, T, D = Q, (R / d[:, None]) @ T, d\n    Db, Ds = np.maximum(D, 1.0), np.minimum(D, 1.0)\n    Ti = np.linalg.inv(T)\n    return Ti @ np.linalg.inv(np.diag(1 / Db) @ U.T @ Ti + np.diag(Ds)) @ np.diag(1 / Db) @ U.T",
+   "starter": "import numpy as np\n\ndef stable_G(Bs):\n    M = np.eye(len(Bs[0]))\n    for B in Bs:\n        M = B @ M\n    return np.linalg.inv(np.eye(len(M)) + M)",
+   "tests": "import numpy as np\nN = 16\nK = np.zeros((N, N))\nfor i in range(N):\n    K[i, (i + 1) % N] = K[(i + 1) % N, i] = -1\ne, V = np.linalg.eigh(K)\nfor beta in (5.0, 20.0, 50.0):\n    dt = 0.1; B = V @ np.diag(np.exp(-dt * e)) @ V.T\n    exact = V @ np.diag(1 / (1 + np.exp(-beta * e))) @ V.T\n    check(np.max(abs(stable_G([B] * int(beta / dt)) - exact)) < 1e-10, f\"beta = {beta}: stable G matches the Fermi function\")\nM = np.linalg.matrix_power(V @ np.diag(np.exp(-0.1 * e)) @ V.T, 500)\nnaive = np.linalg.inv(np.eye(N) + M)\nexact = V @ np.diag(1 / (1 + np.exp(-50 * e))) @ V.T\ncheck(np.max(abs(naive - exact)) > 0.1, \"the naive product fails completely at beta = 50\")"
   }
  ],
  "challenges": []
