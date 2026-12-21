@@ -516,6 +516,26 @@ def ed_sector(h, U, n_up, n_dn, eps=None, k=1):
     return (w[0] if k == 1 else w[:k]), dim
 
 
+def hubbard_spinorbital(L, U, t=1.0, periodic=True):
+    """Hubbard ring in the spin-orbital basis of its Hartree-Fock (= tight-binding) orbitals.
+
+    Spin orbital p = 2k + s (k: spatial MO in ascending energy, s = 0 up, 1 down). Returns (h, g, C):
+    h[p, q] one-electron MO integrals, g[p, q, r, s] = <pq||rs> antisymmetrised physicists' integrals for on-site U,
+    C the spatial MO coefficients. At half filling the occupied spin orbitals are 0 .. L-1."""
+    hs = np.zeros((L, L))
+    for i in range(L - 1 + (1 if periodic and L > 2 else 0)):
+        hs[i, (i + 1) % L] = hs[(i + 1) % L, i] = -t
+    _, C = np.linalg.eigh(hs)
+    n = 2 * L
+    sp, k = np.arange(n) % 2, np.arange(n) // 2
+    hmo = C.T @ hs @ C
+    h = hmo[np.ix_(k, k)] * (sp[:, None] == sp[None, :])
+    chem = U * np.einsum("ip,iq,ir,is->pqrs", C, C, C, C)          # (pq|rs) over spatial MOs
+    chem = chem[np.ix_(k, k, k, k)]                                 # spin-orbital labels, spin not yet imposed
+    phys = np.einsum("prqs->pqrs", chem) * (sp[:, None, None, None] == sp[None, None, :, None]) * (sp[None, :, None, None] == sp[None, None, None, :])
+    return h, phys - phys.transpose(0, 1, 3, 2), C
+
+
 def lanczos(H, v0=None, m=60, seed=0):
     """Lanczos ground-state energy with m Krylov vectors (full reorthogonalisation). H: matrix or matvec callable."""
     mv = H if callable(H) else (lambda x: H @ x)

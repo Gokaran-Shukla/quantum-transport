@@ -602,6 +602,21 @@
     redraw([cv], draw); draw();
   };
 
+  W.sizeconsistency = function (el) {
+    const b = head(el, "Size consistency: CID versus coupled cluster",
+      "N identical, non-interacting two-electron fragments. Each has a reference and one double excitation (coupling K, energy 2Δ). Full CI and CCD give exactly N times the fragment correlation energy; CID, which cannot describe simultaneous excitations on different fragments, recovers a vanishing fraction as N grows.");
+    const s = sliders(b, [["K", "coupling K (Ha)", 0.02, 0.5, 0.01, 0.15], ["D", "gap Δ (Ha)", 0.2, 2, 0.05, 0.6]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function draw() {
+      const v = s.get(), Ns = linspace(1, 200, 200), E1 = v.D - Math.sqrt(v.D * v.D + v.K * v.K);
+      const frac = Ns.map((N) => (v.D - Math.sqrt(v.D * v.D + N * v.K * v.K)) / (N * E1));
+      plot(cv, { xlim: [1, 200], ylim: [0, 1.05], xlabel: "number of fragments N", ylabel: "E_corr / exact", series: [{ x: Ns, y: Ns.map(() => 1), label: "CCD = FCI" }, { x: Ns, y: frac, label: "CID" }] });
+      const n50 = Ns.find((N, i) => frac[i] < 0.5);
+      out.innerHTML = `Fragment correlation energy E₁ = ${(E1 * 27.2114).toFixed(3)} eV. CID drops below half of the exact correlation energy at <b>N ≈ ${n50 ? n50.toFixed(0) : "> 200"}</b> fragments. For 100 water molecules this error would be several eV: the reason truncated CI is no longer used for large systems.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
