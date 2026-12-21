@@ -258,6 +258,20 @@
    "solution": "import numpy as np\n\ndef occupation(eps, gL, gR, muL, muR):\n    g = gL + gR\n    nL = 0.5 + np.arctan(2 * (muL - eps) / g) / np.pi\n    nR = 0.5 + np.arctan(2 * (muR - eps) / g) / np.pi\n    return (gL * nL + gR * nR) / g\n\ndef current(eps, gL, gR, muL, muR):\n    g = gL + gR\n    return 2 * gL * gR / g * (np.arctan(2 * (muL - eps) / g) - np.arctan(2 * (muR - eps) / g))",
    "starter": "import numpy as np\n\ndef occupation(eps, gL, gR, muL, muR):\n    return 0.0\n\ndef current(eps, gL, gR, muL, muR):\n    return 0.0",
    "tests": "import numpy as np\ncheck(abs(occupation(0.0, 0.01, 0.03, 1.0, -1.0) - 0.25) < 0.02, \"level deep inside the window: n = Gamma_L / Gamma (filled from the left, emptied to the right)\")\ncheck(abs(occupation(-1.0, 0.05, 0.05, 0.1, 0.1) - 1) < 0.05 and occupation(1.0, 0.05, 0.05, 0.1, 0.1) < 0.05, \"equilibrium: filled below mu, empty above\")\nI = current(0.0, 0.02, 0.02, 1.0, -1.0)\ncheck(abs(I - 2 * np.pi * 0.02 * 0.02 / 0.04) < 2e-3, \"wide window: I -> 2 pi Gamma_L Gamma_R / Gamma (in 2e/h x energy), i.e. (e/hbar) Gamma_L Gamma_R / Gamma per spin\")\nE = np.linspace(-1, 1, 200001); T = 0.02 * 0.05 / ((E - 0.1) ** 2 + 0.07 ** 2 / 4)\ncheck(abs(current(0.1, 0.02, 0.05, 1.0, -1.0) - np.trapezoid(T, E)) < 1e-6, \"closed form matches the numerical integral\")"
+  },
+  {
+   "id": "23-beyond-dft-gw-ex1",
+   "title": "DFT+\u03a3 level correction",
+   "solution": "def dft_sigma(e_homo, e_lumo, IP, EA, z):\n    P = 3.6 / z                        # image-charge stabilisation e^2 / (16 pi eps0 z) in eV\n    homo = -IP + P                     # removal energy, reduced by the image of the hole\n    lumo = -EA - P                     # addition energy, lowered by the image of the electron\n    return homo, lumo, homo - e_homo, lumo - e_lumo",
+   "starter": "def dft_sigma(e_homo, e_lumo, IP, EA, z):\n    return e_homo, e_lumo, 0.0, 0.0",
+   "tests": "# benzenediamine on gold: PBE HOMO -4.2 eV, LUMO -0.2 eV (vacuum aligned), gas-phase IP 6.9 eV, EA -1.0 eV, image plane at 1.9 A\nh, l, do, du = dft_sigma(-4.2, -0.2, 6.9, -1.0, 1.9)\ncheck(abs(h - (-6.9 + 3.6 / 1.9)) < 1e-12 and abs(l - (1.0 - 3.6 / 1.9)) < 1e-12, \"corrected levels\")\ncheck(abs(do - (-0.805)) < 1e-3, \"the HOMO moves 0.8 eV down from its DFT position\")\ncheck(abs((l - h) - (7.9 - 2 * 3.6 / 1.9)) < 1e-12, \"junction gap = gas-phase gap minus twice the image-charge term\")\ncheck(dft_sigma(-4.2, -0.2, 6.9, -1.0, 100.0)[0] < h, \"far from the surface the image-charge correction vanishes\")"
+  },
+  {
+   "id": "23-beyond-dft-gw-ex2",
+   "title": "Full RPA and constrained RPA screening in a ring",
+   "solution": "import numpy as np\n\ndef screened_U(L, t, U, n_occ, exclude=()):\n    h = np.zeros((L, L))\n    for i in range(L):\n        h[i, (i + 1) % L] = h[(i + 1) % L, i] = -t\n    e, C = np.linalg.eigh(h)\n    ex = set(exclude)\n    chi0 = np.zeros((L, L))\n    for a in range(n_occ):\n        for b in range(n_occ, L):\n            if a in ex and b in ex:                 # transition inside the target space: leave it out (cRPA)\n                continue\n            r = C[:, a] * C[:, b]\n            chi0 += -4 * np.outer(r, r) / (e[b] - e[a])\n    v = U * np.eye(L)\n    W = np.linalg.solve(np.eye(L) - v @ chi0, v)\n    return W[0, 0]",
+   "starter": "import numpy as np\n\ndef screened_U(L, t, U, n_occ, exclude=()):\n    return U",
+   "tests": "import numpy as np\nWfull = screened_U(8, 1.0, 3.0, 4)\nWc = screened_U(8, 1.0, 3.0, 4, exclude=(2, 3, 4, 5))    # target: the four orbitals closest to E_F\ncheck(0 < Wfull < 3.0, f\"full RPA screens the interaction: W = {Wfull:.3f} < U = 3\")\ncheck(Wfull < Wc < 3.0, f\"cRPA (target transitions removed) gives a partially screened U = {Wc:.3f}, between W and the bare U\")\ncheck(abs(screened_U(8, 1.0, 3.0, 4, exclude=tuple(range(8))) - 3.0) < 1e-12, \"excluding every transition gives back the bare interaction\")"
   }
  ],
  "challenges": []

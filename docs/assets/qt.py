@@ -468,6 +468,54 @@ def ground_state(H, sector_op=None, value=None):
     return w[0], v[:, 0]
 
 
+def ed_sector(h, U, n_up, n_dn, eps=None, k=1):
+    """Exact diagonalisation of a Hubbard-type model in one (N_up, N_dn) sector, using bit-string determinants.
+
+    H = sum_{ij,s} h_ij c+_is c_js + sum_i U_i n_iu n_id (+ sum_i eps_i n_i). h: L x L hopping matrix (real symmetric),
+    U: scalar or length-L array. Returns the k lowest eigenvalues (and the sector dimension).
+    Fast enough for L <= 12 or so; the sector dimension is C(L, n_up) C(L, n_dn)."""
+    from itertools import combinations
+    h = np.asarray(np.real(h), dtype=float)
+    L = h.shape[0]
+    Uv = np.full(L, float(U)) if np.isscalar(U) else np.asarray(U, dtype=float)
+    ev = np.zeros(L) if eps is None else np.asarray(eps, dtype=float)
+    def states(n):
+        return [sum(1 << i for i in c) for c in combinations(range(L), n)]
+    su, sd = states(n_up), states(n_dn)
+    iu = {s: i for i, s in enumerate(su)}
+    idn = {s: i for i, s in enumerate(sd)}
+    def hops(st, index):
+        out = []                                  # (j_index, amplitude) for the one-spin hopping part
+        for i in range(L):
+            for j in range(L):
+                if i == j or h[i, j] == 0 or not (st >> j) & 1 or (st >> i) & 1:
+                    continue
+                s2 = st & ~(1 << j)               # annihilate j
+                sign = (-1) ** bin(st & ((1 << j) - 1)).count("1")
+                sign *= (-1) ** bin(s2 & ((1 << i) - 1)).count("1")
+                out.append((index[s2 | (1 << i)], sign * h[i, j]))
+        return out
+    hu = [hops(s, iu) for s in su]
+    hd = [hops(s, idn) for s in sd]
+    nu_, nd_ = len(su), len(sd)
+    dim = nu_ * nd_
+    H = np.zeros((dim, dim))
+    occ = lambda st: np.array([(st >> i) & 1 for i in range(L)], dtype=float)
+    ou = [occ(s) for s in su]
+    od = [occ(s) for s in sd]
+    for a in range(nu_):
+        for b in range(nd_):
+            r = a * nd_ + b
+            H[r, r] = np.sum(Uv * ou[a] * od[b]) + np.sum(h.diagonal() * (ou[a] + od[b])) + np.sum(ev * (ou[a] + od[b]))
+            for a2, amp in hu[a]:
+                H[a2 * nd_ + b, r] += amp
+            for b2, amp in hd[b]:
+                # moving a down electron past all up electrons gives no extra sign when ordering is (all up) then (all down)
+                H[a * nd_ + b2, r] += amp
+    w = np.linalg.eigvalsh(H)
+    return (w[0] if k == 1 else w[:k]), dim
+
+
 def lanczos(H, v0=None, m=60, seed=0):
     """Lanczos ground-state energy with m Krylov vectors (full reorthogonalisation). H: matrix or matvec callable."""
     mv = H if callable(H) else (lambda x: H @ x)
