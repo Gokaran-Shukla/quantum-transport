@@ -673,6 +673,25 @@
     redraw([cv], draw); draw();
   };
 
+  W.kondo = function (el) {
+    const b = head(el, "Kondo effect in a quantum dot",
+      "Linear conductance of a spin-½ dot in its Kondo valley versus temperature. T_K from Haldane's formula k_BT_K = √(UΓ/2)·exp[πε_d(ε_d+U)/(2ΓU)]; G(T) from the universal NRG-fitted form G₀[1 + (2^{1/s}−1)(T/T_K)²]^{−s}, s = 0.22. Lowering the temperature below T_K lifts the Coulomb blockade up to the unitary limit 2e²/h.");
+    const s = sliders(b, [["U", "charging energy U (meV)", 0.5, 5, 0.1, 2], ["G", "level width Γ (meV)", 0.05, 1, 0.01, 0.3], ["x", "gate position ε_d/U (−0.5 = valley centre)", -0.95, -0.05, 0.01, -0.5], ["asym", "coupling asymmetry Γ_L/Γ_R", 0.05, 1, 0.01, 1]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const kB = 0.08617; // meV per K
+    const TK = (U, G, e) => Math.sqrt(U * G / 2) * Math.exp(Math.PI * e * (e + U) / (2 * G * U)) / kB;
+    function draw() {
+      const v = s.get(), lt = linspace(-3, 2, 300), Ts = lt.map((x) => 10 ** x), G0 = 4 * v.asym / (1 + v.asym) ** 2, sg = 0.22;
+      const curve = (e) => { const tk = TK(v.U, v.G, e); return Ts.map((T) => G0 / Math.pow(1 + (2 ** (1 / sg) - 1) * (T / tk) ** 2, sg)); };
+      const series = [{ x: lt, y: curve(v.x * v.U), label: "this gate position" }];
+      if (Math.abs(v.x + 0.5) > 0.02) series.push({ x: lt, y: curve(-0.5 * v.U), dash: [5, 4], label: "valley centre" });
+      plot(cv, { xlim: [-3, 2], ylim: [0, 1.05], xlabel: "log₁₀ T (K)", ylabel: "G / (2e²/h)", series });
+      const tk = TK(v.U, v.G, v.x * v.U);
+      out.innerHTML = `T_K = <b>${tk < 1e-3 ? tk.toExponential(2) : tk.toPrecision(3)} K</b> (U/Γ = ${(v.U / v.G).toFixed(1)}). Unitary-limit conductance with this coupling asymmetry: ${G0.toFixed(2)} × 2e²/h. T_K is smallest in the middle of the valley and rises steeply towards the charge-degeneracy points.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
