@@ -174,6 +174,20 @@
    "solution": "import numpy as np\n\ndef switch(aJ, HK=1.0, alpha=0.02, gamma=1.0, dt=0.01, steps=20000):\n    m = np.array([np.sin(0.1), 0.0, np.cos(0.1)])\n    p = np.array([0.0, 0.0, -1.0])\n    pref = gamma / (1 + alpha ** 2)\n    def rhs(m):\n        H = np.array([0.0, 0.0, HK * m[2]])\n        mxH = np.cross(m, H)\n        return -pref * (mxH + alpha * np.cross(m, mxH)) + aJ * np.cross(m, np.cross(p, m))\n    for _ in range(steps):\n        k1 = rhs(m); k2 = rhs(m + 0.5 * dt * k1); k3 = rhs(m + 0.5 * dt * k2); k4 = rhs(m + dt * k3)\n        m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)\n        m /= np.linalg.norm(m)\n    return float(m[2])",
    "starter": "import numpy as np\n\ndef switch(aJ, HK=1.0, alpha=0.02, gamma=1.0, dt=0.01, steps=20000):\n    return 1.0",
    "tests": "check(switch(0.0) > 0.99, \"no current: damping keeps m along +z\")\ncheck(switch(0.01) > 0.9, \"a weak torque (below alpha*gamma*HK = 0.02) cannot switch\")\ncheck(switch(0.05) < -0.9, \"a torque above the threshold switches the magnetisation to -z\")"
+  },
+  {
+   "id": "15-thermoelectric-phonon-ex1",
+   "title": "Onsager coefficients, Mott and Wiedemann\u2013Franz",
+   "solution": "import numpy as np\n\ndef coefficients(Tfun, mu, kT):\n    E = np.linspace(mu - 40 * kT, mu + 40 * kT, 40001)\n    f = 1 / (np.exp((E - mu) / kT) + 1)\n    w = f * (1 - f) / kT                                   # -df/dE\n    T = Tfun(E)\n    L = [2 * np.trapezoid(T * w * (E - mu) ** n, E) for n in range(3)]\n    G = L[0]\n    S = -L[1] / (kT * L[0])\n    kappa = (L[2] - L[1] ** 2 / L[0]) / kT\n    return G, S, kappa\n\ndef mott(Tfun, mu, kT):\n    h = 1e-4\n    dlnT = (np.log(Tfun(np.array([mu + h]))[0]) - np.log(Tfun(np.array([mu - h]))[0])) / (2 * h)\n    return -np.pi ** 2 * kT / 3 * dlnT\n\ndef lorenz(Tfun, mu, kT):\n    G, S, kappa = coefficients(Tfun, mu, kT)\n    return kappa / (G * kT)",
+   "starter": "import numpy as np\n\ndef coefficients(Tfun, mu, kT):\n    return 0.0, 0.0, 0.0\n\ndef mott(Tfun, mu, kT):\n    return 0.0\n\ndef lorenz(Tfun, mu, kT):\n    return 0.0",
+   "tests": "import numpy as np\nsmooth = lambda E: 1.0 + 0.3 * E\ncheck_close(coefficients(smooth, 0.0, 0.01)[1], mott(smooth, 0.0, 0.01), \"Mott formula is exact for a linear T(E) to leading order\", tol=1e-5)\ncheck_close(lorenz(smooth, 0.0, 0.01), np.pi ** 2 / 3, \"Wiedemann-Franz for a smooth transmission\", tol=1e-3)\nsharp = lambda E: 0.01 ** 2 / ((E - 0.02) ** 2 + 0.01 ** 2)\ncheck(lorenz(sharp, 0.0, 0.02) < 0.5 * np.pi ** 2 / 3, \"a sharp resonance violates Wiedemann-Franz (acts as an energy filter)\")\ncheck(coefficients(sharp, 0.0, 0.02)[1] < 0, \"level above mu: electrons dominate, S < 0\")"
+  },
+  {
+   "id": "15-thermoelectric-phonon-ex2",
+   "title": "The quantum of thermal conductance",
+   "solution": "import numpy as np\n\nHBAR, KB, H = 1.054571817e-34, 1.380649e-23, 6.62607015e-34\n\ndef kappa_ballistic(T_K, n_channels=1, omega_max=None):\n    wmax = 60 * KB * T_K / HBAR if omega_max is None else omega_max\n    w = np.linspace(1e-6 * wmax, wmax, 200001)\n    x = HBAR * w / (KB * T_K)\n    dndT = x / T_K * np.exp(x) / np.expm1(x) ** 2          # d n_B / dT\n    return n_channels * np.trapezoid(HBAR * w * dndT, w) / (2 * np.pi)",
+   "starter": "import numpy as np\n\ndef kappa_ballistic(T_K, n_channels=1, omega_max=None):\n    return 0.0",
+   "tests": "import numpy as np\nk0 = lambda T: np.pi ** 2 * 1.380649e-23 ** 2 * T / (3 * 6.62607015e-34)\ncheck_close(kappa_ballistic(1.0) / k0(1.0), 1.0, \"quantum of thermal conductance at 1 K\", tol=1e-4)\ncheck_close(kappa_ballistic(0.1, 4) / k0(0.1), 4.0, \"four channels (a nanobeam's four acoustic modes)\", tol=1e-3)\nwmax = 2 * np.pi * 1e12                                    # 1 THz cutoff\nclassical = 1.380649e-23 * wmax / (2 * np.pi)\ncheck_close(kappa_ballistic(3000.0, 1, wmax) / classical, 1.0, \"high T: classical limit k_B omega_max / 2 pi\", tol=2e-2)"
   }
  ],
  "challenges": []
