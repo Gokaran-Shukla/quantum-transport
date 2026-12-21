@@ -454,6 +454,20 @@
    "solution": "import numpy as np\nimport qt\n\ndef ar1(n, rho, seed=0):\n    rng = np.random.default_rng(seed)\n    x = np.empty(n); x[0] = rng.standard_normal()\n    xi = rng.standard_normal(n)\n    a = np.sqrt(1 - rho ** 2)\n    for t in range(1, n):\n        x[t] = rho * x[t - 1] + a * xi[t]\n    return x\n\ndef error_estimates(x):\n    n = len(x)\n    naive = np.std(x, ddof=1) / np.sqrt(n)\n    blocked = qt.blocking(x)[-1][1]\n    tau = qt.autocorrelation_time(x)\n    return naive, blocked, np.std(x, ddof=1) * np.sqrt(2 * tau / n)",
    "starter": "import numpy as np\nimport qt\n\ndef ar1(n, rho, seed=0):\n    return np.zeros(n)\n\ndef error_estimates(x):\n    return 0.0, 0.0, 0.0",
    "tests": "import numpy as np\nimport qt\nrho = 0.9\nx = ar1(2 ** 18, rho)\nnaive, blocked, from_tau = error_estimates(x)\ntrue = np.sqrt(2 * (1 + rho) / (2 * (1 - rho)) / len(x))\ncheck(abs(from_tau / true - 1) < 0.15 and abs(blocked / true - 1) < 0.35, f\"blocking ({blocked:.2e}) and tau ({from_tau:.2e}) recover the true error {true:.2e}\")\ncheck(naive < 0.4 * true, f\"the naive error {naive:.2e} underestimates by a factor {true / naive:.1f} = sqrt(2 tau) = {np.sqrt((1 + rho) / (1 - rho)):.1f}\")\ncheck(abs(qt.autocorrelation_time(x) - (1 + rho) / (2 * (1 - rho))) < 1.5, \"tau_int = (1 + rho) / (2 (1 - rho)) = 9.5\")"
+  },
+  {
+   "id": "38-vmc-dmc-ex1",
+   "title": "VMC for the hydrogen atom",
+   "solution": "import numpy as np\nimport qt\n\ndef vmc_hydrogen(alpha, n=40000, step=1.0, seed=0):\n    rng = np.random.default_rng(seed)\n    r = np.array([0.5, 0.0, 0.0]); rn = np.linalg.norm(r)\n    EL = np.empty(n)\n    for i in range(n):\n        t = r + step * rng.standard_normal(3); tn = np.linalg.norm(t)\n        if np.log(rng.random()) < -2 * alpha * (tn - rn):      # |psi(t)|^2 / |psi(r)|^2\n            r, rn = t, tn\n        EL[i] = -alpha ** 2 / 2 + (alpha - 1) / rn\n    EL = EL[n // 10:]\n    return float(EL.mean()), float(qt.blocking(EL)[-1][1])",
+   "starter": "import numpy as np\nimport qt\n\ndef vmc_hydrogen(alpha, n=40000, step=1.0, seed=0):\n    return 0.0, 0.0",
+   "tests": "import numpy as np\nE, err = vmc_hydrogen(1.0)\ncheck(abs(E + 0.5) < 1e-12 and err < 1e-12, \"alpha = 1 is the exact ground state: E = -1/2 with zero variance\")\nE, err = vmc_hydrogen(0.8)\ncheck(abs(E - (0.32 - 0.8)) < 4 * err + 1e-3, f\"alpha = 0.8: E = {E:.4f} +- {err:.4f}, exact variational value -0.48\")\nE2, err2 = vmc_hydrogen(1.3)\ncheck(E2 > -0.5 and err2 > err * 0.5, \"any alpha != 1 lies above -1/2 (variational principle)\")"
+  },
+  {
+   "id": "38-vmc-dmc-ex2",
+   "title": "Importance sampling in DMC",
+   "solution": "import numpy as np\nimport qt\n\ndef dmc_stats(dt, alpha=None, n_steps=4000):\n    _, mixed, _ = qt.dmc_harmonic(n_walkers=500, dt=dt, n_steps=n_steps, seed=0, alpha=alpha)\n    m = mixed[1000:]\n    return float(m.mean()), float(m.std())",
+   "starter": "import numpy as np\nimport qt\n\ndef dmc_stats(dt, alpha=None, n_steps=4000):\n    return 0.0, 0.0",
+   "tests": "import numpy as np\nE0, s0 = dmc_stats(0.01)\nE1, s1 = dmc_stats(0.01, alpha=0.4)\nE2, s2 = dmc_stats(0.01, alpha=0.5)\ncheck(abs(E1 - 0.5) < 0.01, f\"importance-sampled DMC with an imperfect trial function: E = {E1:.4f} (exact 0.5)\")\ncheck(s1 < 0.5 * s0, f\"importance sampling cuts the per-step fluctuations: {s0:.3f} -> {s1:.3f}\")\ncheck(abs(E2 - 0.5) < 1e-12 and s2 < 1e-12, \"with the exact trial function every walker has E_L = 1/2: zero variance\")"
   }
  ],
  "challenges": []
