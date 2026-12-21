@@ -55,6 +55,55 @@
    "solution": "import numpy as np\nfrom qt import bands_1d\n\ndef n_channels(H0, H1, E, nk=2001):\n    k = np.linspace(-np.pi, np.pi, nk, endpoint=False)\n    bands = bands_1d(H0, H1, k) - E                 # shape (nk, nbands)\n    nxt = np.roll(bands, -1, axis=0)                # periodic in k\n    up = (bands < 0) & (nxt >= 0)                   # crossing E from below as k increases: positive slope\n    return int(up.sum())",
    "starter": "import numpy as np\nfrom qt import bands_1d\n\ndef n_channels(H0, H1, E, nk=2001):\n    return 0",
    "tests": "import numpy as np\nfrom qt import graphene_ribbon\ncheck(n_channels(np.array([[0.0]]), np.array([[-1.0]]), 0.3) == 1, \"a chain inside its band has one channel\")\ncheck(n_channels(np.array([[0.0]]), np.array([[-1.0]]), 2.5) == 0, \"outside the band: no channel\")\nH0, H1 = graphene_ribbon(5, \"armchair\")\ncheck(n_channels(H0, H1, 0.05) == 1, \"metallic armchair ribbon (W = 5) has one channel at the Dirac point\")\nH0, H1 = graphene_ribbon(6, \"armchair\")\ncheck(n_channels(H0, H1, 0.05) == 0, \"W = 6 armchair ribbon is gapped\")\nH0, H1 = graphene_ribbon(8, \"zigzag\")\ncheck(n_channels(H0, H1, 0.3) == 1, \"zigzag ribbon near E = 0 has one channel\")\ncheck(n_channels(H0, H1, 1.2) >= 3, \"more subbands open at higher energy\")"
+  },
+  {
+   "id": "05-linear-response-kubo-ex1",
+   "title": "Johnson noise of a resistor",
+   "solution": "import numpy as np\n\nKB = 1.380649e-23\nH = 6.62607015e-34\n\ndef johnson_noise(R_ohm, T_kelvin, bandwidth_Hz):\n    return np.sqrt(4 * KB * T_kelvin * R_ohm * bandwidth_Hz)\n\ndef quantum_noise(R_ohm, T_kelvin, f_Hz):\n    x = H * f_Hz / (KB * T_kelvin)\n    return 4 * R_ohm * H * f_Hz * (0.5 + 1.0 / np.expm1(x))",
+   "starter": "import numpy as np\n\ndef johnson_noise(R_ohm, T_kelvin, bandwidth_Hz):\n    return 0.0\n\ndef quantum_noise(R_ohm, T_kelvin, f_Hz):\n    return 0.0",
+   "tests": "import numpy as np\ncheck_close(johnson_noise(1e3, 300, 1e4), 4.07e-7, \"1 kOhm at 300 K over 10 kHz: about 0.41 uV\", tol=1e-9)\ncheck_close(quantum_noise(50, 300, 1e6) / (4 * 1.380649e-23 * 300 * 50), 1.0, \"classical limit h f << kT gives 4 kT R\", tol=1e-6)\nr = quantum_noise(50, 0.01, 10e9) / (2 * 50 * 6.62607015e-34 * 10e9)\ncheck_close(r, 1.0, \"quantum limit h f >> kT gives zero-point noise 2 R h f\", tol=1e-6)\ncheck(quantum_noise(50, 4, 1e9) > quantum_noise(50, 1, 1e9), \"hotter is noisier\")"
+  },
+  {
+   "id": "06-landauer-buttiker-ex1",
+   "title": "Caroli formula for a chain with an impurity",
+   "solution": "import numpy as np\nfrom qt import chain, lead_self_energy_1d\n\ndef T_impurity(E, U, N=5):\n    eps = np.zeros(N); eps[N // 2] = U\n    H = chain(N, eps, 1.0)\n    sL = lead_self_energy_1d(E, N, side=\"left\")\n    sR = lead_self_energy_1d(E, N, side=\"right\")\n    G = np.linalg.inv((E + 1e-12j) * np.eye(N) - H - sL - sR)\n    gL = 1j * (sL - sL.conj().T)\n    gR = 1j * (sR - sR.conj().T)\n    return float(np.real(np.trace(gL @ G @ gR @ G.conj().T)))",
+   "starter": "import numpy as np\nfrom qt import chain, lead_self_energy_1d\n\ndef T_impurity(E, U, N=5):\n    return 1.0",
+   "tests": "import numpy as np\nfor E in (-1.5, 0.0, 0.7):\n    for U in (0.5, 2.0):\n        check_close(T_impurity(E, U), (4 - E * E) / (4 - E * E + U * U), f\"E = {E}, U = {U}\", tol=1e-8)\ncheck_close(T_impurity(0.3, 0.0, 9), 1.0, \"a clean chain transmits perfectly\", tol=1e-9)\ncheck(T_impurity(2.5, 1.0) < 1e-12, \"outside the lead band nothing propagates\")"
+  },
+  {
+   "id": "06-landauer-buttiker-ex2",
+   "title": "Fano antiresonance of a side-coupled level",
+   "solution": "import numpy as np\n\ndef T_side(E, ed, tau):\n    E = np.asarray(E, dtype=float)\n    U = tau ** 2 / (E - ed)\n    return (4 - E ** 2) / (4 - E ** 2 + U ** 2)\n\ndef antiresonance_energy(ed, tau):\n    return ed",
+   "starter": "import numpy as np\n\ndef T_side(E, ed, tau):\n    return 1.0\n\ndef antiresonance_energy(ed, tau):\n    return 0.0",
+   "tests": "import numpy as np\nfrom qt import transmission_device, chain, lead_self_energy_1d\ncheck_close(T_side(0.31, 0.3, 0.4), (4 - 0.31**2) / (4 - 0.31**2 + (0.16 / 0.01) ** 2), \"formula\", tol=1e-9)\ncheck(T_side(0.3 + 1e-9, 0.3, 0.4) < 1e-6, \"T vanishes at E = ed\")\ncheck_close(antiresonance_energy(0.3, 0.4), 0.3, \"the antiresonance sits at the level energy, independent of tau\")\n# compare with a full calculation: 3-site chain + side site (index 3) attached to site 1\nH = chain(3, 0, 1.0); H = np.pad(H, ((0, 1), (0, 1))).astype(complex); H[3, 3] = 0.3; H[1, 3] = H[3, 1] = -0.4\ndef sL(E):\n    S = np.zeros((4, 4), complex); S[:3, :3] = lead_self_energy_1d(E, 3, side=\"left\"); return S\ndef sR(E):\n    S = np.zeros((4, 4), complex); S[:3, :3] = lead_self_energy_1d(E, 3, side=\"right\"); return S\nEs = np.array([-1.2, 0.0, 0.5, 1.1])\ncheck_close(T_side(Es, 0.3, 0.4), transmission_device(H, sL, sR, Es), \"agrees with the full Green's-function calculation\", tol=1e-8)"
+  },
+  {
+   "id": "07-multiterminal-hall-ex1",
+   "title": "Solve a multi-terminal circuit",
+   "solution": "import numpy as np\n\ndef four_terminal(T, I_in=1.0):\n    T = np.asarray(T, dtype=float)\n    N = len(T)\n    G = -T.copy()\n    np.fill_diagonal(G, 0.0)\n    for p in range(N):\n        G[p, p] = sum(T[q, p] for q in range(N) if q != p)\n    keep = [0, 1, 3]                       # unknown voltages (contact 2 grounded)\n    I = np.array([I_in, 0.0, 0.0])         # currents out of contacts 0, 1, 3 into the sample\n    V = np.linalg.solve(G[np.ix_(keep, keep)], I)\n    return np.array([V[0], V[1], 0.0, V[2]])",
+   "starter": "import numpy as np\n\ndef four_terminal(T, I_in=1.0):\n    return np.zeros(4)",
+   "tests": "import numpy as np\n# ideal quantum Hall edge with nu channels: T[p+1][p] = nu (chiral, counterclockwise)\nfor nu in (1, 2, 3):\n    T = np.zeros((4, 4))\n    for p in range(4):\n        T[(p + 1) % 4, p] = nu\n    V = four_terminal(T)\n    check_close(V[1] - V[3], 1.0 / nu, f\"nu = {nu}: Hall resistance 1/nu\", tol=1e-9)\n    check_close(V[0] - V[1], 0.0, f\"nu = {nu}: zero longitudinal resistance\", tol=1e-9)\n    check_close(V[0], 1.0 / nu, f\"nu = {nu}: two-terminal resistance 1/nu\", tol=1e-9)\nT = np.ones((4, 4)) - np.eye(4)            # symmetric diffusive cross\nV = four_terminal(T)\ncheck_close(V[1], V[3], \"symmetric sample: no Hall voltage\", tol=1e-9)"
+  },
+  {
+   "id": "07-multiterminal-hall-ex2",
+   "title": "Landau levels and filling",
+   "solution": "import numpy as np\n\nHBAR_E_OVER_ME = 0.11577          # meV per tesla: hbar * e / m_e\nH_OVER_E = 4.135667696e-15        # flux quantum h/e in T m^2\n\ndef landau_levels(B_tesla, mstar, n_max):\n    hw = HBAR_E_OVER_ME * B_tesla / mstar\n    return hw * (np.arange(n_max) + 0.5)\n\ndef filling(n_cm2, B_tesla):\n    n_m2 = n_cm2 * 1e4\n    return n_m2 * H_OVER_E / B_tesla",
+   "starter": "import numpy as np\n\ndef landau_levels(B_tesla, mstar, n_max):\n    return np.zeros(n_max)\n\ndef filling(n_cm2, B_tesla):\n    return 0.0",
+   "tests": "import numpy as np\ncheck_close(landau_levels(1.0, 0.067, 3), 1.7279 * np.array([0.5, 1.5, 2.5]), \"GaAs at 1 T: hbar w_c = 1.73 meV\", tol=1e-3)\ncheck_close(filling(2.4e11, 4.96), 2.0, \"n = 2.4e11 cm^-2 at 4.96 T: nu = 2\", tol=1e-2)\ncheck(abs(filling(2.4e11, 9.92) - 1.0) < 0.01, \"doubling B halves the filling\")\ncheck_close(landau_levels(10.0, 1.0, 1)[0], 0.5789, \"free electron mass at 10 T\", tol=1e-3)"
+  },
+  {
+   "id": "08-greens-functions-ex1",
+   "title": "Impurity bound state from the T-matrix",
+   "solution": "import numpy as np\n\ndef g00(E):\n    return 1.0 / (np.sqrt(E - 2 + 0j) * np.sqrt(E + 2 + 0j)).real\n\ndef bound_state(U):\n    return np.sign(U) * np.sqrt(U * U + 4.0)\n\ndef ldos_impurity(E, U, eta=1e-3):\n    z = E + 1j * eta\n    G0 = 1.0 / (np.sqrt(z - 2) * np.sqrt(z + 2))\n    G = G0 / (1 - U * G0)              # G00 = G0 + G0 T G0 with T = U / (1 - U G0)\n    return float(-np.imag(G) / np.pi)",
+   "starter": "import numpy as np\n\ndef g00(E):\n    return 0.0\n\ndef bound_state(U):\n    return 0.0\n\ndef ldos_impurity(E, U, eta=1e-3):\n    return 0.0",
+   "tests": "import numpy as np\nfrom qt import green, chain\ncheck_close(g00(3.0), 1 / np.sqrt(5), \"above the band\", tol=1e-12)\ncheck_close(g00(-3.0), -1 / np.sqrt(5), \"below the band\", tol=1e-12)\nfor U in (0.5, -1.0, 2.0):\n    Eb = bound_state(U)\n    check(abs(Eb) > 2, f\"U = {U}: bound state outside the band\")\n    check_close(U * g00(Eb), 1.0, f\"U = {U}: pole condition\", tol=1e-10)\nH = chain(301, 0.0, 1.0); H[150, 150] = 1.0\ncheck(abs(np.max(np.linalg.eigvalsh(H)) - bound_state(1.0)) < 1e-6, \"agrees with diagonalising a long chain\")\ncheck_close(ldos_impurity(0.0, 0.0), 1 / (2 * np.pi), \"clean chain LDOS at the band centre is 1/(2 pi t)\", tol=1e-4)\ncheck(ldos_impurity(0.0, 3.0) < ldos_impurity(0.0, 0.0), \"a strong impurity depletes the band LDOS on its site\")"
+  },
+  {
+   "id": "08-greens-functions-ex2",
+   "title": "Sancho\u2013Rubio decimation",
+   "solution": "import numpy as np\n\ndef surface_green(H00, H01, E, eta=1e-8, tol=1e-12, maxit=100):\n    H00 = np.atleast_2d(H00).astype(complex)\n    H01 = np.atleast_2d(H01).astype(complex)\n    z = (E + 1j * eta) * np.eye(len(H00))\n    eps_s, eps = H00.copy(), H00.copy()\n    a, b = H01.copy(), H01.conj().T.copy()\n    for _ in range(maxit):\n        g = np.linalg.inv(z - eps)\n        agb, bga = a @ g @ b, b @ g @ a\n        eps_s = eps_s + agb\n        eps = eps + agb + bga\n        a, b = a @ g @ a, b @ g @ b\n        if np.abs(a).max() < tol and np.abs(b).max() < tol:\n            break\n    return np.linalg.inv(z - eps_s)",
+   "starter": "import numpy as np\n\ndef surface_green(H00, H01, E, eta=1e-8, tol=1e-12, maxit=100):\n    return np.zeros_like(np.atleast_2d(H00), dtype=complex)",
+   "tests": "import numpy as np\nfrom qt import surface_g_1d, chain\nfor E in (-1.3, 0.37, 2.6):\n    check_close(surface_green(np.array([[0.0]]), np.array([[-1.0]]), E)[0, 0], surface_g_1d(E), f\"1D chain at E = {E}\", tol=1e-6)\nW = 4\nH00, H01 = chain(W, 0.0, 1.0), -np.eye(W)\ngs = surface_green(H00, H01, -0.7123)\nfixed = np.linalg.inv((-0.7123 + 1e-8j) * np.eye(W) - H00 - H01 @ gs @ H01.conj().T)\ncheck_close(gs, fixed, \"satisfies the self-consistency g = [E - H00 - H01 g H10]^-1\", tol=1e-5)\ncheck(np.all(np.imag(np.diag(gs)) <= 1e-9), \"retarded: Im g_ii <= 0\")"
   }
  ],
  "challenges": []

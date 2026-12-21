@@ -183,6 +183,9 @@ def decimation(H00, H01, E, eta=1e-8, tol=1e-12, maxit=200):
     H00 = np.atleast_2d(H00).astype(complex)
     H01 = np.atleast_2d(H01).astype(complex)
     n = H00.shape[0]
+    # The first step inverts (E - H00); if E sits on an eigenvalue of H00 the doubling loses precision. Nudge E slightly.
+    if np.allclose(H00, H00.conj().T) and np.min(np.abs(np.linalg.eigvalsh(H00) - E)) < 1e-6:
+        E = E + 1e-6
     z = (E + 1j * eta) * np.eye(n)
     a, b = H01.copy(), H01.conj().T.copy()
     es, e = H00.copy(), H00.copy()

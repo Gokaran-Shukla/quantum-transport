@@ -278,6 +278,70 @@
     redraw([cv], draw); draw();
   };
 
+  W.drude = function (el) {
+    const b = head(el, "Optical conductivity and the sum rule",
+      "Re σ(ω) of a metal: a Drude peak of weight Z (coherent quasiparticles, scattering rate 1/τ) plus an interband or Hubbard-band feature at ħω₀ holding the remaining weight 1 − Z. The total spectral weight is fixed by the f-sum rule; correlations move weight from the Drude peak to high energy.");
+    const s = sliders(b, [["g", "scattering rate ħ/τ (eV)", 0.005, 0.5, 0.005, 0.05], ["Z", "Drude fraction Z", 0, 1, 0.01, 1], ["w0", "incoherent feature ħω₀ (eV)", 0.5, 4, 0.05, 2], ["gw", "its width (eV)", 0.1, 2, 0.05, 0.8]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function draw() {
+      const v = s.get(), w = linspace(0.001, 5, 600), wp2 = 1;  // total weight normalised to pi/2 * wp2
+      const drude = w.map((x) => v.Z * wp2 * v.g / (x * x + v.g * v.g));
+      const lor = w.map((x) => (1 - v.Z) * wp2 * (v.gw * x * x) / ((x * x - v.w0 * v.w0) ** 2 + (x * v.gw) ** 2));
+      const tot = w.map((_, i) => drude[i] + lor[i]);
+      const ymax = Math.min(Math.max(...tot) * 1.1, 25);
+      plot(cv, { xlim: [0, 5], ylim: [0, ymax], xlabel: "ħω (eV)", ylabel: "Re σ(ω) (arb.)", series: [{ x: w, y: tot, label: "total", fill: true }, { x: w, y: drude, label: "Drude (coherent)", dash: [5, 3] }, { x: w, y: lor, label: "incoherent / interband", dash: [2, 3] }] });
+      const sw = trapz(tot, w) / (PI / 2);
+      out.innerHTML = `Integrated weight up to 5 eV: ${(100 * sw).toFixed(1)} % of the sum rule (the rest lies in the tails). DC conductivity σ(0) ∝ Z/(ħ/τ) = ${(v.Z / v.g).toFixed(1)}. Narrowing the Drude peak (smaller ħ/τ) raises σ(0) at constant weight. Lowering Z mimics a correlated metal: the quasiparticle (Drude) weight shrinks by Z ≈ m_b/m*, and the missing weight appears at the scale of U (Module 33). At Z = 0 the material is a Mott insulator with no Drude peak at all.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
+  W.fano = function (el) {
+    const b = head(el, "Fano resonances",
+      "Left: the Fano line shape T₀(ε + q)²/(ε² + 1) for asymmetry parameter q. Right: an exact lattice example — a chain with a side-coupled level ε_d (hopping τ to the chain), and optionally a direct level embedded in series, giving interference between paths.");
+    const s = sliders(b, [["q", "Fano parameter q", -5, 5, 0.05, 1], ["ed", "side level ε_d (units of t)", -1.8, 1.8, 0.01, 0.3], ["tau", "side coupling τ", 0.02, 1, 0.01, 0.3], ["U", "series impurity U on the same site", -2, 2, 0.05, 0]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-grid2"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 250), c2 = canvas(wrap, 320, 250), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function draw() {
+      const v = s.get(), e = linspace(-10, 10, 600);
+      const F = e.map((x) => (x + v.q) ** 2 / (x * x + 1) / (1 + v.q * v.q));
+      plot(c1, { xlim: [-10, 10], ylim: [0, 1.05], xlabel: "ε = (E − E_r)/(Γ/2)", ylabel: "T/T_max", series: [{ x: e, y: F }] });
+      const E = linspace(-1.99, 1.99, 800), T = E.map((x) => { const Ueff = v.U + (v.tau * v.tau) / (x - v.ed); return (4 - x * x) / (4 - x * x + Ueff * Ueff); });
+      plot(c2, { xlim: [-2, 2], ylim: [0, 1.05], xlabel: "E (units of t)", ylabel: "T(E)", series: [{ x: E, y: T, color: "#e2552e" }], vlines: [{ x: v.ed, label: "ε_d" }] });
+      const zero = v.ed - (v.U !== 0 ? (v.tau * v.tau) / v.U : 0);
+      out.innerHTML = `q → ±∞: Breit–Wigner peak; q = 0: symmetric antiresonance; |q| ≈ 1: strongly asymmetric. In the lattice model, T vanishes exactly at E = ε_d (the side branch acts as an infinite barrier there), and the dip width is set by τ²/(2t sin k). ${v.U !== 0 ? `With a series impurity U, perfect transmission (U_eff = 0) also occurs at E = ε_d − τ²/U = ${zero.toFixed(3)}: a peak next to the dip, the hallmark Fano shape.` : "Add a series impurity U to see a peak appear next to the dip."}`;
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
+  W.impurityspec = function (el) {
+    const b = head(el, "An impurity in a chain: LDOS, bound states and the T-matrix",
+      "Local density of states on the impurity site (red) and on a site n sites away (blue) for a chain with hopping t = 1 and an impurity of strength U. Outside the band |E| < 2 the T-matrix has a pole: a bound state at E_b = sgn(U)√(U² + 4), shown as a spike (broadened by η).");
+    const s = sliders(b, [["U", "impurity strength U (units of t)", -4, 4, 0.05, 1.5], ["n", "distance of the second site n", 1, 10, 1, 3], ["eta", "broadening η", 0.01, 0.2, 0.01, 0.03]], draw);
+    const cv = canvas(b, 620, 280), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function G0(E, eta, n) { // G0_{0n}(z) for the infinite chain: e^{i k |n|} / (2 i t sin k) -> lambda^|n| / sqrt(z-2)sqrt(z+2)
+      const z = [E, eta], s1 = C.sqrt(C.sub(z, [2, 0])), s2 = C.sqrt(C.add(z, [2, 0])), den = C.mul(s1, s2);
+      const lam = C.scale(C.sub(z, den), 0.5); // root with |lambda| < 1 (decaying), lambda = (z - sqrt(z^2-4))/2
+      let p = [1, 0]; for (let i = 0; i < n; i++) p = C.mul(p, lam);
+      return C.div(p, den);
+    }
+    function draw() {
+      const v = s.get(), E = linspace(-4.5, 4.5, 900);
+      const imp = [], far = [];
+      E.forEach((e) => {
+        const g00 = G0(e, v.eta, 0), g0n = G0(e, v.eta, v.n);
+        const T = C.div([v.U, 0], C.sub([1, 0], C.scale(g00, v.U)));
+        const Gii = C.add(g00, C.mul(C.mul(g00, T), g00)), Gnn = C.add(g00, C.mul(C.mul(g0n, T), g0n));
+        imp.push(-Gii[1] / PI); far.push(-Gnn[1] / PI);
+      });
+      const ymax = Math.min(1.5, Math.max(...imp, ...far) * 1.05);
+      plot(cv, { xlim: [-4.5, 4.5], ylim: [0, ymax], xlabel: "E (units of t)", ylabel: "LDOS ρ(E)", series: [{ x: E, y: imp, label: "impurity site", color: "#e2552e" }, { x: E, y: far, label: `site n = ${v.n}`, color: "#3b6fd8" }], vlines: [{ x: -2 }, { x: 2 }] });
+      const Eb = Math.sign(v.U) * Math.sqrt(v.U * v.U + 4), w = Math.abs(v.U) / Math.sqrt(v.U * v.U + 4);
+      out.innerHTML = v.U === 0 ? "No impurity: the LDOS is the clean 1D form 1/(π√(4 − E²)) with van Hove singularities at the band edges." : `Bound state at E_b = <b>${Eb.toFixed(3)}t</b> with weight ${w.toFixed(3)} on the impurity site (it decays as |λ|^{2n} with λ = ${(Math.abs(Eb) - Math.sqrt(Eb * Eb - 4)) / 2 > 0 ? ((Math.abs(Eb) - Math.sqrt(Eb * Eb - 4)) / 2).toFixed(3) : "0"} per site). In 1D any U ≠ 0 binds a state. Inside the band, Friedel oscillations make the LDOS at distance n oscillate with energy (period set by 2k_F·n). The spectral weight taken by the bound state is removed from the band, so the sum rule ∫ρ dE = 1 holds on every site.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
