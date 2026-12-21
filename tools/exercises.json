@@ -496,6 +496,20 @@
    "solution": "import numpy as np\n\ndef n_informative(beta, sigma, ntau=101):\n    tau = np.linspace(0, beta, ntau); w = np.linspace(-6, 6, 401); dw = w[1] - w[0]\n    T, W = np.meshgrid(tau, w, indexing=\"ij\")\n    K = np.where(W >= 0, np.exp(-T * W) / (1 + np.exp(-beta * W)), np.exp((beta - T) * W) / (np.exp(beta * W) + 1)) * dw\n    s = np.linalg.svd(K, compute_uv=False)\n    return int(np.sum(s > sigma * np.sqrt(ntau)))",
    "starter": "import numpy as np\n\ndef n_informative(beta, sigma, ntau=101):\n    return 0",
    "tests": "import numpy as np\nn3, n4, n5 = (n_informative(20.0, s) for s in (1e-3, 1e-4, 1e-5))\ncheck(n3 < n4 < n5, f\"less noise -> more resolved features: {n3}, {n4}, {n5}\")\ncheck(n5 - n3 < 12, \"but only logarithmically: a hundredfold noise reduction adds only a few features\")\ncheck(n_informative(5.0, 1e-4) <= n_informative(40.0, 1e-4), \"lower temperature (longer tau range) resolves more\")\ncheck(n_informative(20.0, 1e-4) < 25, \"a 101-point G(tau) carries only a couple of dozen independent numbers about A(w)\")"
+  },
+  {
+   "id": "41-diagrammatic-realtime-qmc-ex1",
+   "title": "The single-arch integral",
+   "solution": "import numpy as np\n\ndef arch_integral(tau, w, n=2000):\n    h = tau / n\n    t = (np.arange(n) + 0.5) * h\n    T1, T2 = np.meshgrid(t, t, indexing=\"ij\")\n    return float(np.sum(np.where(T2 > T1, np.exp(-w * (T2 - T1)), np.where(T2 == T1, 0.5, 0.0))) * h * h)\n\ndef G_exact(tau, eps, g, w):\n    tau = np.asarray(tau, dtype=float)\n    return np.exp(-eps * tau + g * g * (tau / w - (1 - np.exp(-w * tau)) / w ** 2))",
+   "starter": "import numpy as np\n\ndef arch_integral(tau, w, n=2000):\n    return 0.0\n\ndef G_exact(tau, eps, g, w):\n    return np.exp(-eps * np.asarray(tau))",
+   "tests": "import numpy as np\nfor tau, w in ((1.0, 1.0), (3.0, 0.5), (5.0, 2.0)):\n    exact = tau / w - (1 - np.exp(-w * tau)) / w ** 2\n    check(abs(arch_integral(tau, w) - exact) < 2e-3 * max(1, exact), f\"I({tau}, {w}) = {exact:.4f}\")\nt = np.array([20.0, 30.0])\nrate = -np.diff(np.log(G_exact(t, 0.5, 0.6, 1.0)))[0] / 10\ncheck(abs(rate - (0.5 - 0.36)) < 1e-9, \"the long-time decay rate is the polaron energy eps - g^2 / w\")\ncheck(abs(G_exact(0.0, 0.5, 0.6, 1.0) - 1) < 1e-15, \"G(0) = 1\")"
+  },
+  {
+   "id": "41-diagrammatic-realtime-qmc-ex2",
+   "title": "A toy dynamical sign problem",
+   "solution": "import numpy as np\n\ndef phase_average(t, N, samples=200000, seed=0):\n    rng = np.random.default_rng(seed)\n    x = rng.standard_normal((samples, N))\n    ph = np.exp(1j * t * np.sum(x * x, axis=1) / 2)\n    return ph.mean(), float(np.std(ph) / np.sqrt(samples))",
+   "starter": "import numpy as np\n\ndef phase_average(t, N, samples=200000, seed=0):\n    return 0j, 0.0",
+   "tests": "import numpy as np\nt = 1.0\nest, err = phase_average(t, 2)\ncheck(abs(est - (1 - 1j * t) ** -1.0) < 5 * err, f\"N = 2: {est:.4f} vs exact {(1 - 1j * t) ** -1.0:.4f}\")\nrel = []\nfor N in (2, 8, 16):\n    est, err = phase_average(t, N)\n    rel.append(err / abs((1 - 1j * t) ** (-N / 2)))\ncheck(rel[0] < rel[1] < rel[2], f\"relative errors {np.round(rel, 4)} grow with N\")\ncheck(rel[2] / rel[1] > 3, \"and they grow exponentially: like (1 + t^2)^(N/4)\")"
   }
  ],
  "challenges": []
