@@ -342,6 +342,46 @@
     redraw([cv], draw); draw();
   };
 
+  W.negflevel = function (el) {
+    const b = head(el, "A level out of equilibrium: spectral function and occupation",
+      "One level ε₀ coupled to two leads at μ_L = +V/2 and μ_R = −V/2. The spectral function A(E) (grey) is split into the part filled from the left lead A_L f_L and from the right lead A_R f_R. Their ratio to A is the nonequilibrium distribution −iG<(E)/A(E): a weighted average of the two Fermi functions with two steps.");
+    const s = sliders(b, [["e0", "level ε₀ (eV)", -0.5, 0.5, 0.01, 0.05], ["V", "bias V (V)", 0, 1, 0.01, 0.4], ["gL", "Γ_L (meV)", 1, 100, 1, 60], ["gR", "Γ_R (meV)", 1, 100, 1, 20], ["kT", "k_BT (meV)", 1, 50, 1, 5]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-grid2"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 260), c2 = canvas(wrap, 320, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function draw() {
+      const v = s.get(), gL = v.gL / 1000, gR = v.gR / 1000, G = gL + gR, kT = v.kT / 1000, E = linspace(-0.8, 0.8, 1200);
+      const A = E.map((e) => G / ((e - v.e0) ** 2 + G * G / 4)), fL = E.map((e) => fermi(e, v.V / 2, kT)), fR = E.map((e) => fermi(e, -v.V / 2, kT));
+      const nL = A.map((a, i) => (a * gL / G) * fL[i]), nR = A.map((a, i) => (a * gR / G) * fR[i]);
+      const ymax = Math.max(...A) * 1.05;
+      plot(c1, { xlim: [-0.8, 0.8], ylim: [0, ymax], xlabel: "E (eV)", ylabel: "spectral densities (1/eV)", series: [{ x: E, y: A, color: "#999", label: "A(E)" }, { x: E, y: nL, label: "A_L f_L", fill: true }, { x: E, y: nR, label: "A_R f_R", fill: true }], vlines: [{ x: v.V / 2, label: "μ_L" }, { x: -v.V / 2, label: "μ_R" }] });
+      const fneq = E.map((_, i) => (gL * fL[i] + gR * fR[i]) / G);
+      plot(c2, { xlim: [-0.8, 0.8], ylim: [0, 1.05], xlabel: "E (eV)", ylabel: "occupation function", series: [{ x: E, y: fneq, label: "−iG</A", color: "#e2552e" }, { x: E, y: fL, label: "f_L", dash: [4, 3] }, { x: E, y: fR, label: "f_R", dash: [4, 3] }] });
+      const n = trapz(E.map((_, i) => nL[i] + nR[i]), E) / (2 * PI), I = 77.48 * trapz(E.map((e, i) => (gL * gR / ((e - v.e0) ** 2 + G * G / 4)) * (fL[i] - fR[i])), E);
+      out.innerHTML = `Occupation per spin n = <b>${n.toFixed(3)}</b> (within the window: n → Γ_L/Γ = ${(gL / G).toFixed(2)} for a level deep inside it). Current (both spins) I = <b>${I.toFixed(2)} μA</b>; saturation value (2e/ħ)Γ_LΓ_R/Γ = ${(2 * PI * 77.48 * gL * gR / G).toFixed(2)} μA. Between μ_R and μ_L the distribution sits at Γ_L/Γ: a two-step, nonequilibrium distribution that no temperature can describe.`;
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
+  W.fet = function (el) {
+    const b = head(el, "The ballistic transistor: top-of-barrier model",
+      "A 1D (nanowire) channel with one subband. Electrons above the barrier top E_top cross ballistically: I = (2ek_BT/h)[ln(1 + e^{(μ_S−E_top)/k_BT}) − ln(1 + e^{(μ_D−E_top)/k_BT})], with E_top = E₀ − α_G eV_G − δ eV_D (gate efficiency α_G, drain-induced barrier lowering δ). Left: transfer curve on a log scale; right: output curves.");
+    const s = sliders(b, [["aG", "gate efficiency α_G", 0.3, 1, 0.01, 1], ["dibl", "DIBL δ", 0, 0.3, 0.005, 0.02], ["T", "temperature (K)", 4, 400, 1, 300], ["VD", "V_DS for the transfer curve (V)", 0.05, 1, 0.01, 0.5]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-grid2"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 260), c2 = canvas(wrap, 320, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const lg = (x) => (x > 30 ? x : Math.log1p(Math.exp(x)));
+    function I(VG, VD, v) { const kT = 8.617e-5 * v.T, Et = 0.4 - v.aG * VG - v.dibl * VD; return 77.48 * kT * (lg((0 - Et) / kT) - lg((-VD - Et) / kT)); } // uA
+    function draw() {
+      const v = s.get(), VG = linspace(-0.2, 0.8, 200), Ig = VG.map((g) => Math.max(I(g, v.VD, v), 1e-12));
+      plot(c1, { xlim: [-0.2, 0.8], ylim: [1e-8, 100], logy: true, xlabel: "V_G (V)", ylabel: "I_D (μA)", series: [{ x: VG, y: Ig }] });
+      const VD = linspace(0, 1, 120), ser = [0.3, 0.45, 0.6, 0.75].map((g, k) => ({ x: VD, y: VD.map((d) => I(g, d, v)), label: `V_G = ${g}` , color: COLORS[k] }));
+      plot(c2, { xlim: [0, 1], ylim: [0, Math.max(...ser[3].y) * 1.1 + 0.01], xlabel: "V_DS (V)", ylabel: "I_D (μA)", series: ser });
+      const kT = 8.617e-5 * v.T, Smin = 1000 * Math.LN10 * kT / v.aG;
+      const ion = I(0.8, v.VD, v), ioff = I(0.0, v.VD, v);
+      out.innerHTML = `Subthreshold swing S = ln(10)k_BT/(eα_G) = <b>${Smin.toFixed(1)} mV/decade</b> (60 mV/dec at 300 K is the floor for α_G = 1). On/off ratio between V_G = 0.8 and 0 V: ${(ion / ioff).toExponential(1)}. DIBL shifts the transfer curve left as V_DS rises and makes the output curves keep rising instead of saturating. Cooling sharpens the switch (S ∝ T), which is why cryogenic CMOS switches faster. Self-consistent charge (quantum capacitance) lowers α_G above threshold; the NEGF–Poisson project below includes it.`;
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
