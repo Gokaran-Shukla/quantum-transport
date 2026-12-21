@@ -272,6 +272,20 @@
    "solution": "import numpy as np\n\ndef screened_U(L, t, U, n_occ, exclude=()):\n    h = np.zeros((L, L))\n    for i in range(L):\n        h[i, (i + 1) % L] = h[(i + 1) % L, i] = -t\n    e, C = np.linalg.eigh(h)\n    ex = set(exclude)\n    chi0 = np.zeros((L, L))\n    for a in range(n_occ):\n        for b in range(n_occ, L):\n            if a in ex and b in ex:                 # transition inside the target space: leave it out (cRPA)\n                continue\n            r = C[:, a] * C[:, b]\n            chi0 += -4 * np.outer(r, r) / (e[b] - e[a])\n    v = U * np.eye(L)\n    W = np.linalg.solve(np.eye(L) - v @ chi0, v)\n    return W[0, 0]",
    "starter": "import numpy as np\n\ndef screened_U(L, t, U, n_occ, exclude=()):\n    return U",
    "tests": "import numpy as np\nWfull = screened_U(8, 1.0, 3.0, 4)\nWc = screened_U(8, 1.0, 3.0, 4, exclude=(2, 3, 4, 5))    # target: the four orbitals closest to E_F\ncheck(0 < Wfull < 3.0, f\"full RPA screens the interaction: W = {Wfull:.3f} < U = 3\")\ncheck(Wfull < Wc < 3.0, f\"cRPA (target transitions removed) gives a partially screened U = {Wc:.3f}, between W and the bare U\")\ncheck(abs(screened_U(8, 1.0, 3.0, 4, exclude=tuple(range(8))) - 3.0) < 1e-12, \"excluding every transition gives back the bare interaction\")"
+  },
+  {
+   "id": "24-electron-phonon-ex1",
+   "title": "The Bloch\u2013Gr\u00fcneisen function",
+   "solution": "import numpy as np\n\ndef bloch_gruneisen(T, theta, n=4000):\n    X = theta / T\n    x = (np.arange(n) + 0.5) * X / n            # midpoints: never exactly 0\n    integrand = x ** 5 / (np.expm1(x) * (-np.expm1(-x)))\n    return (T / theta) ** 5 * np.sum(integrand) * X / n",
+   "starter": "import numpy as np\n\ndef bloch_gruneisen(T, theta, n=4000):\n    return 0.0",
+   "tests": "import numpy as np\ncheck(abs(bloch_gruneisen(20.0, 1.0) / (20.0 / 4) - 1) < 1e-2, \"high T: F -> T / (4 Theta), resistivity linear in T\")\nlo = bloch_gruneisen(0.02, 1.0)\ncheck(abs(lo / 0.02 ** 5 - 124.43) < 0.1, f\"low T: F -> 5! zeta(5) (T/Theta)^5 = 124.43 (T/Theta)^5 (got {lo / 0.02 ** 5:.2f})\")\ncheck(bloch_gruneisen(0.3, 1.0) < bloch_gruneisen(0.6, 1.0), \"monotonic in T\")"
+  },
+  {
+   "id": "24-electron-phonon-ex2",
+   "title": "Boltzmann averages of a relaxation time",
+   "solution": "import numpy as np\n\ndef tau_average(tau, kT, n=200000):\n    Emax = 40 * kT\n    E = (np.arange(n) + 0.5) * Emax / n\n    w = E ** 1.5 * np.exp(-E / kT)\n    return np.sum(tau(E) * w) / np.sum(w)",
+   "starter": "import numpy as np\n\ndef tau_average(tau, kT, n=200000):\n    return 0.0",
+   "tests": "import numpy as np\nkT = 0.0259\nac = tau_average(lambda E: 1e-13 * (E / kT) ** -0.5, kT)\ncheck(abs(ac / 1e-13 - 4 / (3 * np.sqrt(np.pi))) < 1e-3, f\"acoustic phonons: <<tau>> = 0.752 tau0 (got {ac / 1e-13:.4f})\")\nii = tau_average(lambda E: 1e-13 * (E / kT) ** 1.5, kT)\ncheck(abs(ii / 1e-13 - 8 / np.sqrt(np.pi)) < 1e-3, f\"ionised impurities: <<tau>> = 4.51 tau0 (got {ii / 1e-13:.4f})\")\ncheck(abs(tau_average(lambda E: 2e-14 + 0 * E, kT) - 2e-14) < 1e-20, \"a constant tau averages to itself\")"
   }
  ],
  "challenges": []

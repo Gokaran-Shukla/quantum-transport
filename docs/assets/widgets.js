@@ -567,6 +567,24 @@
     redraw([cv], draw); draw();
   };
 
+  W.blochgruneisen = function (el) {
+    const b = head(el, "Resistivity of a metal: Bloch–Grüneisen plus impurities",
+      "ρ(T) = ρ₀ + A·4(T/Θ)⁵∫₀^{Θ/T} x⁵/[(eˣ−1)(1−e⁻ˣ)]dx, normalised so that ρ − ρ₀ → A·T/Θ at high T. The right panel shows the phonon part on log–log axes: slope 5 at low T, slope 1 at high T.");
+    const s = sliders(b, [["th", "Bloch–Grüneisen temperature Θ (K)", 50, 600, 10, 300], ["r0", "residual resistivity ρ₀ (μΩ·cm)", 0, 5, 0.1, 0.5], ["A", "coupling A (μΩ·cm)", 1, 20, 0.5, 6]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-row"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 250), c2 = canvas(wrap, 320, 250), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function F(T, th) { const X = th / T, n = 400; let sm = 0; for (let i = 0; i < n; i++) { const x = (i + 0.5) * X / n; sm += x ** 5 / (Math.expm1(x) * -Math.expm1(-x)); } return 4 * (T / th) ** 5 * sm * X / n; }
+    function draw() {
+      const v = s.get(), Ts = linspace(1, 600, 200), rho = Ts.map((T) => v.r0 + v.A * F(T, v.th));
+      plot(c1, { xlim: [0, 600], ylim: [0, Math.max(...rho) * 1.05], xlabel: "T (K)", ylabel: "ρ (μΩ·cm)", series: [{ x: Ts, y: rho }], hlines: [{ y: v.r0, label: "ρ₀" }], vlines: [{ x: v.th, label: "Θ" }] });
+      const Tl = linspace(Math.log10(2), Math.log10(2000), 120).map((t) => 10 ** t), rp = Tl.map((T) => v.A * F(T, v.th));
+      plot(c2, { xlim: [Math.log10(2), Math.log10(2000)], ylim: [1e-8, 100], logy: true, xlabel: "log₁₀ T (K)", ylabel: "ρ − ρ₀ (μΩ·cm)", series: [{ x: Tl.map((T) => Math.log10(T)), y: rp }], vlines: [{ x: Math.log10(v.th), label: "Θ" }] });
+      const r300 = v.r0 + v.A * F(300, v.th), r4 = v.r0 + v.A * F(4.2, v.th);
+      out.innerHTML = `Residual resistance ratio ρ(300 K)/ρ(4.2 K) = <b>${(r300 / r4).toFixed(1)}</b>. At 10 K the phonon part is ${(v.A * F(10, v.th)).toExponential(1)} μΩ·cm, already far below a typical ρ₀: low-temperature resistivity measures disorder, high-temperature resistivity measures electron–phonon coupling.`;
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
