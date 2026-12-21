@@ -510,6 +510,20 @@
    "solution": "import numpy as np\n\ndef phase_average(t, N, samples=200000, seed=0):\n    rng = np.random.default_rng(seed)\n    x = rng.standard_normal((samples, N))\n    ph = np.exp(1j * t * np.sum(x * x, axis=1) / 2)\n    return ph.mean(), float(np.std(ph) / np.sqrt(samples))",
    "starter": "import numpy as np\n\ndef phase_average(t, N, samples=200000, seed=0):\n    return 0j, 0.0",
    "tests": "import numpy as np\nt = 1.0\nest, err = phase_average(t, 2)\ncheck(abs(est - (1 - 1j * t) ** -1.0) < 5 * err, f\"N = 2: {est:.4f} vs exact {(1 - 1j * t) ** -1.0:.4f}\")\nrel = []\nfor N in (2, 8, 16):\n    est, err = phase_average(t, N)\n    rel.append(err / abs((1 - 1j * t) ** (-N / 2)))\ncheck(rel[0] < rel[1] < rel[2], f\"relative errors {np.round(rel, 4)} grow with N\")\ncheck(rel[2] / rel[1] > 3, \"and they grow exponentially: like (1 + t^2)^(N/4)\")"
+  },
+  {
+   "id": "42-machine-learning-transport-ex1",
+   "title": "Learning hoppings from bands",
+   "solution": "import numpy as np\n\ndef features(k, Rmax):\n    k = np.asarray(k, dtype=float)\n    return np.column_stack([np.ones_like(k)] + [-2 * np.cos(k * R) for R in range(1, Rmax + 1)])\n\ndef fit_hoppings(k, E, Rmax):\n    return np.linalg.lstsq(features(k, Rmax), np.asarray(E, dtype=float), rcond=None)[0]\n\ndef predict(params, k):\n    return features(k, len(params) - 1) @ params",
+   "starter": "import numpy as np\n\ndef fit_hoppings(k, E, Rmax):\n    return np.zeros(Rmax + 1)\n\ndef predict(params, k):\n    return np.zeros_like(np.asarray(k, dtype=float))",
+   "tests": "import numpy as np\nrng = np.random.default_rng(0)\ntrue = np.array([0.3, 1.0, -0.15, 0.04])\nk = rng.uniform(-np.pi, np.pi, 60)\nE = predict(true, k) + 0.002 * rng.standard_normal(60)\np = fit_hoppings(k, E, 3)\ncheck(np.allclose(p, true, atol=3e-3), f\"recovered (e0, t1, t2, t3) = {np.round(p, 4)}\")\nkk = np.linspace(-np.pi, np.pi, 200)\ncheck(np.max(abs(predict(p, kk) - predict(true, kk))) < 0.01, \"the fitted band interpolates everywhere\")\np8 = fit_hoppings(k[:12], E[:12], 8)\ncheck(np.max(abs(predict(p8, kk) - predict(true, kk))) > 0.01, \"too many parameters for the data: overfitting appears between the training points\")"
+  },
+  {
+   "id": "42-machine-learning-transport-ex2",
+   "title": "Gaussian-process regression from scratch",
+   "solution": "import numpy as np\n\ndef kern(A, B, ell, sf):\n    d2 = (((A[:, None, :] - B[None, :, :]) / ell) ** 2).sum(-1)\n    return sf ** 2 * np.exp(-0.5 * d2)\n\ndef gp_predict(X, y, Xs, ell, sf=1.0, sn=1e-6):\n    K = kern(X, X, ell, sf) + sn ** 2 * np.eye(len(X))\n    L = np.linalg.cholesky(K)\n    alpha = np.linalg.solve(L.T, np.linalg.solve(L, y))\n    Ks = kern(Xs, X, ell, sf)\n    mu = Ks @ alpha\n    v = np.linalg.solve(L, Ks.T)\n    var = sf ** 2 - np.sum(v * v, axis=0)\n    return mu, np.sqrt(np.clip(var, 0, None))",
+   "starter": "import numpy as np\n\ndef gp_predict(X, y, Xs, ell, sf=1.0, sn=1e-6):\n    return np.zeros(len(Xs)), np.ones(len(Xs))",
+   "tests": "import numpy as np\nX = np.linspace(0, 2 * np.pi, 8)[:, None]; y = np.sin(X[:, 0])\nXs = np.linspace(0, 2 * np.pi, 101)[:, None]\nmu, sd = gp_predict(X, y, Xs, ell=1.2)\ncheck(np.max(abs(mu - np.sin(Xs[:, 0]))) < 0.02, \"8 samples are enough to learn sin x to 2 %\")\nmu_t, sd_t = gp_predict(X, y, X, ell=1.2)\ncheck(np.max(sd_t) < 1e-3 and np.max(abs(mu_t - y)) < 1e-6, \"the posterior passes through the data with ~zero uncertainty there\")\nfar, sdf = gp_predict(X, y, np.array([[12.0]]), ell=1.2)\ncheck(sdf[0] > 0.99 and abs(far[0]) < 0.05, \"far from the data the GP reverts to the prior: mean 0, full uncertainty\")"
   }
  ],
  "challenges": []
