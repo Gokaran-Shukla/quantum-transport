@@ -518,6 +518,32 @@
     redraw([c1, c2], draw); draw();
   };
 
+  W.wannierinterp = function (el) {
+    const b = head(el, "Wannier interpolation from a coarse k-grid",
+      "Bands of a 1D crystal of Gaussian wells (a = 3 bohr, σ = 0.6) computed exactly (line) and on a coarse grid of N_k points (dots). The coarse values are Fourier transformed into hoppings h(R) (right, log scale) and summed back at every k (dashed). Deeper wells give more localised Wannier functions, faster-decaying hoppings and a better interpolation.");
+    const s = sliders(b, [["Nk", "coarse grid N_k", 3, 16, 1, 6], ["V0", "well depth V₀ (Ha)", 0.3, 6, 0.1, 2], ["band", "band index", 1, 3, 1, 1]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-row"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 340, 250), c2 = canvas(wrap, 300, 250), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const a = 3, sg = 0.6, nG = 7;
+    function band(k, V0, n) { const ms = []; for (let m = -nG; m <= nG; m++) ms.push(m);
+      const H = ms.map((m) => ms.map((m2) => { const g = 2 * PI * (m - m2) / a; return -V0 * sg * Math.sqrt(2 * PI) / a * Math.exp(-g * g * sg * sg / 2) + (m === m2 ? 0.5 * (k + 2 * PI * m / a) ** 2 : 0); }));
+      return W._util.jacobiEig(H)[n - 1]; }
+    function draw() {
+      const v = s.get(), Nk = Math.round(v.Nk), n = Math.round(v.band);
+      const kc = [], ec = []; for (let j = 0; j < Nk; j++) { let k = 2 * PI * j / (Nk * a); if (k > PI / a + 1e-9) k -= 2 * PI / a; kc.push(k); ec.push(band(k, v.V0, n)); }
+      const half = Math.floor(Nk / 2), Rs = [], hR = [], wt = [];
+      for (let R = -half; R <= half; R++) { let re = 0; for (let j = 0; j < Nk; j++) re += Math.cos(kc[j] * R * a) * ec[j]; Rs.push(R); hR.push(re / Nk); wt.push(Nk % 2 === 0 && Math.abs(R) === half ? 0.5 : 1); }
+      const kf = linspace(-PI / a, PI / a, 121), ex = kf.map((k) => band(k, v.V0, n)), ip = kf.map((k) => Rs.reduce((acc, R, i) => acc + wt[i] * hR[i] * Math.cos(k * R * a), 0));
+      const lo = Math.min(...ex, ...ip), hi = Math.max(...ex, ...ip), pad = 0.08 * (hi - lo) + 1e-3;
+      plot(c1, { xlim: [-PI / a, PI / a], ylim: [lo - pad, hi + pad], xlabel: "k (bohr⁻¹)", ylabel: "E (Ha)", series: [{ x: kf, y: ex, label: "exact" }, { x: kf, y: ip, dash: [5, 4], label: "interpolated" }, { x: kc, y: ec, points: true, r: 4, noline: true }] });
+      const pos = Rs.filter((R) => R >= 0), hp = pos.map((R) => Math.max(Math.abs(hR[Rs.indexOf(R)]), 1e-12));
+      plot(c2, { xlim: [0, Math.max(1, half)], ylim: [1e-8, 10], logy: true, xlabel: "R (cells)", ylabel: "|h(R)| (Ha)", series: [{ x: pos, y: hp, points: true, r: 4 }] });
+      const err = Math.max(...ex.map((e, i) => Math.abs(e - ip[i])));
+      out.innerHTML = `Largest interpolation error: <b>${err.toExponential(1)} Ha</b> (${(err * 27211).toFixed(err * 27211 < 10 ? 2 : 0)} meV). The nearest-neighbour hopping is ${Math.abs(hR[Rs.indexOf(1)] || 0).toExponential(2)} Ha; each further neighbour is smaller by roughly ${hp.length > 2 && hp[1] > 0 ? (hp[1] / Math.max(hp[2], 1e-12)).toFixed(0) : "–"}×.`;
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
