@@ -377,6 +377,20 @@
    "solution": "import numpy as np\n\ndef kondo_G(T, TK, nd=1.0, gL=1.0, gR=1.0, s=0.22):\n    G0 = 4 * gL * gR / (gL + gR) ** 2 * np.sin(np.pi * nd / 2) ** 2\n    return G0 / (1 + (2 ** (1 / s) - 1) * (np.asarray(T) / TK) ** 2) ** s",
    "starter": "import numpy as np\n\ndef kondo_G(T, TK, nd=1.0, gL=1.0, gR=1.0, s=0.22):\n    return 0.0",
    "tests": "import numpy as np\ncheck(abs(kondo_G(0.0, 1.0) - 1) < 1e-12, \"symmetric dot, one electron: unitary limit G = 2e^2/h\")\ncheck(abs(kondo_G(1.0, 1.0) - 0.5) < 1e-12, \"G(T_K) = G0 / 2 defines T_K\")\ncheck(abs(kondo_G(0.0, 1.0, nd=0.5) - 0.5) < 1e-12, \"mixed valence (n_d = 1/2): sin^2(pi/4) = 1/2\")\ncheck(abs(kondo_G(0.0, 1.0, gL=1.0, gR=0.25) - 0.64) < 1e-12, \"asymmetric coupling caps the conductance at 4 gL gR / (gL + gR)^2\")\ncheck(kondo_G(10.0, 1.0) < 0.25, \"well above T_K the Kondo enhancement disappears\")"
+  },
+  {
+   "id": "32-dmft-ex1",
+   "title": "The semicircular Green's function",
+   "solution": "import numpy as np\n\ndef bethe_G(z, D=1.0):\n    z = np.asarray(z, dtype=complex)\n    s = np.sqrt(z * z - D * D)\n    s = np.where(np.imag(z) * np.imag(s) < 0, -s, s)   # sqrt branch with Im s of the same sign as Im z\n    return 2 * (z - s) / D ** 2",
+   "starter": "import numpy as np\n\ndef bethe_G(z, D=1.0):\n    return 0j",
+   "tests": "import numpy as np\nimport qt\nz = np.array([0.3 + 0.1j, 1j * 0.5, -0.8 + 0.02j, 2.0 + 0.01j])\ne = np.linspace(-1, 1, 200001)\nnum = np.array([np.trapezoid(qt.bethe_dos(e) / (zz - e), e) for zz in z])\ncheck(np.allclose(bethe_G(z), num, atol=2e-4), \"matches the integral over the semicircular DOS\")\ncheck(np.allclose(bethe_G(z), 1 / (z - 0.25 * bethe_G(z))), \"solves the Bethe self-consistency G = 1/(z - t^2 G), t = D/2\")\ncheck(np.all(bethe_G(1j * np.array([0.1, 1, 10])).imag < 0), \"retarded branch: Im G < 0 in the upper half plane\")\ncheck(abs(bethe_G(1000j) * 1000j - 1) < 1e-5, \"G(z) ~ 1/z at large |z|\")"
+  },
+  {
+   "id": "32-dmft-ex2",
+   "title": "Quasiparticle weight from the Matsubara self-energy",
+   "solution": "import numpy as np\n\ndef quasiparticle_weight(Sigma, wn):\n    im = np.imag(Sigma)\n    Z1 = 1 / (1 - im[0] / wn[0])\n    Z2 = 1 / (1 - (im[1] - im[0]) / (wn[1] - wn[0]))\n    return Z1, Z2",
+   "starter": "import numpy as np\n\ndef quasiparticle_weight(Sigma, wn):\n    return 1.0, 1.0",
+   "tests": "import numpy as np\nimport qt\nZs = []\nfor U in (0.5, 1.5, 2.5):\n    r = qt.ipt_bethe(U, beta=100.0, n_iw=400)\n    Z1, Z2 = quasiparticle_weight(r[\"Sigma\"], r[\"iw\"])\n    check(abs(Z1 - r[\"Z\"]) < 1e-10, f\"U = {U}: Z1 matches the library ({Z1:.4f})\")\n    check(abs(Z1 - Z2) < 0.12 * Z1, f\"U = {U}: the two estimates agree to about 10 % at this temperature ({Z1:.4f} vs {Z2:.4f})\")\n    Zs.append(Z1)\ncheck(Zs[0] > Zs[1] > Zs[2] > 0.1, f\"Z decreases with U in the metal: {np.round(Zs, 3)}\")"
   }
  ],
  "challenges": []

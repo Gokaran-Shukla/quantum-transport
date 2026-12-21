@@ -922,7 +922,10 @@ def ipt_bethe(U, beta=50.0, D=1.0, n_iw=512, mix=0.5, maxit=2000, tol=1e-9, G_in
         G0 = 1 / (1j * wn - (D * D / 4) * G)
         g0t = (2 / beta) * np.real(Eph @ (G0 - 1 / (1j * wn))) - 0.5
         Sig = _trapz_axis0((U * U * g0t ** 3)[:, None] * np.conj(Eph), tau)
-        Gnew = 1 / (1 / G0 - Sig)
+        Sig = 1j * Sig.imag                      # particle-hole symmetry: Re Sigma(iw) = 0 at half filling.
+        # (Without this, the O(dtau) real part produced by the quadrature acts as a spurious chemical potential
+        #  and drives the metallic solution into the insulator.)
+        Gnew = 1j * (1 / (1 / G0 - Sig)).imag
         err = np.max(np.abs(Gnew - G))
         G = mix * Gnew + (1 - mix) * G
         if err < tol:
