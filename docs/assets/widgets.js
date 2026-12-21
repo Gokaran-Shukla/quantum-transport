@@ -712,6 +712,29 @@
     redraw([cv], draw); draw();
   };
 
+  W.luttinger = function (el) {
+    const b = head(el, "A barrier in a Luttinger liquid",
+      "Left: linear conductance of a spinless Luttinger liquid with a weak barrier λ₀, from the two RG asymptotes: weak-barrier G ≈ G₀[1 − (T*/T)^{2(1−K)}] above the crossover T* = λ₀^{1/(1−K)}, and end-to-end tunnelling G ∝ (T/T*)^{2(1/K−1)} below it. Right: tunnelling exponents into the end of a wire versus K for 1, 2 and 4 channels.");
+    const s = sliders(b, [["K", "Luttinger parameter K", 0.2, 1.5, 0.01, 0.6], ["lam", "bare barrier λ₀", 0.01, 0.5, 0.01, 0.1]], draw);
+    const wrap = document.createElement("div"); wrap.className = "w-row"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 330, 250), c2 = canvas(wrap, 300, 250), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    function draw() {
+      const v = s.get(), lt = linspace(-6, 0, 300);
+      let ser;
+      if (v.K < 1) { const Ts = Math.pow(v.lam, 1 / (1 - v.K));
+        const weak = lt.map((x) => { const T = 10 ** x, g = 1 - Math.pow(Ts / T, 2 * (1 - v.K)); return T > 1.5 * Ts ? Math.max(g, 0) : NaN; });
+        const strong = lt.map((x) => { const T = 10 ** x, g = Math.pow(T / Ts, 2 * (1 / v.K - 1)); return T < Ts / 1.5 ? Math.min(g, 1) : NaN; });
+        ser = [{ x: lt, y: weak, label: "weak barrier" }, { x: lt, y: strong, label: "cut wire" }];
+        out.innerHTML = `T* = λ₀^{1/(1−K)} = <b>${Ts.toExponential(2)}</b> (bandwidth units). Below T* the conductance vanishes as T^${(2 * (1 / v.K - 1)).toFixed(2)}: repulsion makes the barrier relevant.`;
+      } else { ser = [{ x: lt, y: lt.map((x) => Math.min(1, 1 - v.lam * v.lam * Math.pow(10 ** x, 2 * (v.K - 1)))), label: "weak barrier" }];
+        out.innerHTML = `K ≥ 1: the barrier is irrelevant (or marginal at K = 1) and the conductance heals towards G₀ at low temperature.`; }
+      plot(c1, { xlim: [-6, 0], ylim: [0, 1.05], xlabel: "log₁₀ T", ylabel: "G / G₀", series: ser });
+      const Ks = linspace(0.15, 1, 100);
+      plot(c2, { xlim: [0.15, 1], ylim: [0, 3], xlabel: "K", ylabel: "α_end", series: [1, 2, 4].map((N) => ({ x: Ks, y: Ks.map((k) => (1 / k - 1) / N), label: `N = ${N}` })), vlines: [{ x: v.K }] });
+    }
+    redraw([c1, c2], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");

@@ -412,6 +412,20 @@
    "solution": "import numpy as np\n\ndef gutzwiller_half(U, ekin):\n    d = np.linspace(0, 0.25, 250001)\n    q = 8 * d * (1 - 2 * d)\n    E = q * ekin + U * d\n    i = np.argmin(E)\n    return d[i], q[i], E[i]",
    "starter": "import numpy as np\n\ndef gutzwiller_half(U, ekin):\n    return 0.0, 1.0, 0.0",
    "tests": "import numpy as np\nimport qt\nek = -4 / (3 * np.pi); Uc = 8 * abs(ek)\nfor U in (0.5, 2.0, 3.0):\n    d, Z, E = gutzwiller_half(U, ek)\n    check(abs(d - 0.25 * (1 - U / Uc)) < 1e-5, f\"U = {U}: d = (1 - U/Uc)/4\")\n    check(abs(Z - float(qt.gutzwiller_z(U))) < 1e-4, f\"U = {U}: Z = 1 - (U/Uc)^2 = {Z:.4f}\")\nd, Z, E = gutzwiller_half(4.0, ek)\ncheck(d == 0 and Z == 0 and E == 0, \"beyond Uc: the Brinkman-Rice insulator (no double occupancy, no kinetic energy)\")"
+  },
+  {
+   "id": "35-luttinger-liquids-ex1",
+   "title": "Tunnelling exponents",
+   "solution": "def tunnel_exponents(K, N=1):\n    return (K + 1 / K - 2) / (2 * N), (1 / K - 1) / N\n\ndef K_from_end(alpha_end, N=1):\n    return 1 / (1 + N * alpha_end)",
+   "starter": "def tunnel_exponents(K, N=1):\n    return 0.0, 0.0\n\ndef K_from_end(alpha_end, N=1):\n    return 1.0",
+   "tests": "import numpy as np\ncheck(tunnel_exponents(1.0) == (0.0, 0.0), \"free fermions: no anomaly\")\nab, ae = tunnel_exponents(0.28, N=4)\ncheck(abs(ae - 0.643) < 1e-3 and abs(ab - 0.231) < 1e-3, f\"nanotube with K = 0.28: alpha_end = {ae:.3f}, alpha_bulk = {ab:.3f} (Bockrath et al.: ~0.6, ~0.3)\")\ncheck(abs(K_from_end(ae, 4) - 0.28) < 1e-12, \"inversion\")\ncheck(tunnel_exponents(0.5)[1] > tunnel_exponents(0.5)[0], \"tunnelling into the end is more suppressed than into the bulk\")\ncheck(abs(tunnel_exponents(1 / 3)[1] - 2) < 1e-12, \"a nu = 1/3 quantum Hall edge (K = 1/3): end exponent 2, so I ~ V^3 for edge tunnelling\")"
+  },
+  {
+   "id": "35-luttinger-liquids-ex2",
+   "title": "The Kane\u2013Fisher flow",
+   "solution": "import numpy as np\n\ndef crossover_temperature(lam0, K, Lambda0=1.0):\n    if K >= 1:\n        return 0.0                                     # irrelevant or marginal: no crossover to the cut wire\n    lstar = np.log(1 / lam0) / (1 - K)                 # lambda(l) = lam0 exp((1 - K) l) reaches 1\n    return Lambda0 * np.exp(-lstar)",
+   "starter": "import numpy as np\n\ndef crossover_temperature(lam0, K, Lambda0=1.0):\n    return 0.0",
+   "tests": "import numpy as np\ncheck(abs(crossover_temperature(0.01, 0.5) - 1e-4) < 1e-15, \"K = 1/2: T* = lam0^2\")\nr = crossover_temperature(0.02, 0.7) / crossover_temperature(0.01, 0.7)\ncheck(abs(r - 2 ** (1 / 0.3)) < 1e-9, f\"T* scales as lam0^(1/(1-K)): doubling lam0 multiplies T* by {r:.1f}\")\ncheck(crossover_temperature(0.01, 1.2) == 0.0, \"attractive interactions: the barrier heals, no crossover\")\ncheck(crossover_temperature(0.01, 0.9) < crossover_temperature(0.01, 0.5), \"weak repulsion gives a much lower crossover temperature\")"
   }
  ],
  "challenges": []
