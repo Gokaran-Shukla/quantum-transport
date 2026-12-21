@@ -482,6 +482,20 @@
    "solution": "import numpy as np\n\ndef stable_G(Bs):\n    N = Bs[0].shape[0]\n    U, D, T = np.eye(N), np.ones(N), np.eye(N)\n    for B in Bs:\n        Q, R = np.linalg.qr((B @ U) * D[None, :])\n        d = np.abs(np.diag(R)); d[d == 0] = 1e-300\n        U, T, D = Q, (R / d[:, None]) @ T, d\n    Db, Ds = np.maximum(D, 1.0), np.minimum(D, 1.0)\n    Ti = np.linalg.inv(T)\n    return Ti @ np.linalg.inv(np.diag(1 / Db) @ U.T @ Ti + np.diag(Ds)) @ np.diag(1 / Db) @ U.T",
    "starter": "import numpy as np\n\ndef stable_G(Bs):\n    M = np.eye(len(Bs[0]))\n    for B in Bs:\n        M = B @ M\n    return np.linalg.inv(np.eye(len(M)) + M)",
    "tests": "import numpy as np\nN = 16\nK = np.zeros((N, N))\nfor i in range(N):\n    K[i, (i + 1) % N] = K[(i + 1) % N, i] = -1\ne, V = np.linalg.eigh(K)\nfor beta in (5.0, 20.0, 50.0):\n    dt = 0.1; B = V @ np.diag(np.exp(-dt * e)) @ V.T\n    exact = V @ np.diag(1 / (1 + np.exp(-beta * e))) @ V.T\n    check(np.max(abs(stable_G([B] * int(beta / dt)) - exact)) < 1e-10, f\"beta = {beta}: stable G matches the Fermi function\")\nM = np.linalg.matrix_power(V @ np.diag(np.exp(-0.1 * e)) @ V.T, 500)\nnaive = np.linalg.inv(np.eye(N) + M)\nexact = V @ np.diag(1 / (1 + np.exp(-50 * e))) @ V.T\ncheck(np.max(abs(naive - exact)) > 0.1, \"the naive product fails completely at beta = 50\")"
+  },
+  {
+   "id": "40-ctqmc-analytic-continuation-ex1",
+   "title": "The hybridisation function of a semicircular bath",
+   "solution": "import numpy as np\n\ndef delta_tau(beta, tau, t=0.5, nw=4000):\n    wn = (2 * np.arange(nw) + 1) * np.pi / beta\n    D = 2 * t\n    G = 2 * (1j * wn - 1j * np.sqrt(wn ** 2 + D ** 2)) / D ** 2      # semicircular G(i w_n)\n    Dw = t ** 2 * G - t ** 2 / (1j * wn)                              # remove the 1/(i w) tail\n    tau = np.asarray(tau, dtype=float)\n    return (2 / beta) * np.real(np.exp(-1j * np.outer(tau, wn)) @ Dw) - t ** 2 / 2",
+   "starter": "import numpy as np\n\ndef delta_tau(beta, tau, t=0.5, nw=4000):\n    return np.zeros_like(np.asarray(tau, dtype=float))",
+   "tests": "import numpy as np\nbeta = 20.0\ntau = np.linspace(1e-6, beta - 1e-6, 201)\nd = delta_tau(beta, tau)\ncheck(np.all(d < 0), \"Delta(tau) < 0 for a hybridisation function\")\ncheck(np.allclose(d, d[::-1], atol=1e-6), \"particle-hole symmetry: Delta(tau) = Delta(beta - tau)\")\ncheck(abs(d[0] + d[-1] + 0.25) < 1e-3, f\"Delta(0+) + Delta(beta-) = -t^2 = -0.25 (got {d[0] + d[-1]:.4f})\")\ncheck(d[100] > d[0], \"|Delta| is smallest at beta / 2: the bath correlations decay in imaginary time\")"
+  },
+  {
+   "id": "40-ctqmc-analytic-continuation-ex2",
+   "title": "How much information is in G(\u03c4)?",
+   "solution": "import numpy as np\n\ndef n_informative(beta, sigma, ntau=101):\n    tau = np.linspace(0, beta, ntau); w = np.linspace(-6, 6, 401); dw = w[1] - w[0]\n    T, W = np.meshgrid(tau, w, indexing=\"ij\")\n    K = np.where(W >= 0, np.exp(-T * W) / (1 + np.exp(-beta * W)), np.exp((beta - T) * W) / (np.exp(beta * W) + 1)) * dw\n    s = np.linalg.svd(K, compute_uv=False)\n    return int(np.sum(s > sigma * np.sqrt(ntau)))",
+   "starter": "import numpy as np\n\ndef n_informative(beta, sigma, ntau=101):\n    return 0",
+   "tests": "import numpy as np\nn3, n4, n5 = (n_informative(20.0, s) for s in (1e-3, 1e-4, 1e-5))\ncheck(n3 < n4 < n5, f\"less noise -> more resolved features: {n3}, {n4}, {n5}\")\ncheck(n5 - n3 < 12, \"but only logarithmically: a hundredfold noise reduction adds only a few features\")\ncheck(n_informative(5.0, 1e-4) <= n_informative(40.0, 1e-4), \"lower temperature (longer tau range) resolves more\")\ncheck(n_informative(20.0, 1e-4) < 25, \"a 101-point G(tau) carries only a couple of dozen independent numbers about A(w)\")"
   }
  ],
  "challenges": []
