@@ -382,6 +382,74 @@
     redraw([c1, c2], draw); draw();
   };
 
+  W.heg = function (el) {
+    const b = head(el, "The homogeneous electron gas",
+      "Energy per electron of jellium versus the density parameter r_s (bohr): kinetic 1.105/r_s², exchange −0.458/r_s and Perdew–Zunger correlation (a fit to Ceperley–Alder quantum Monte Carlo). Slide r_s to read the components and compare with real metals.");
+    const s = sliders(b, [["rs", "r_s (bohr)", 0.5, 10, 0.01, 3.93]], draw);
+    const cv = canvas(b, 620, 280), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const ec = (r) => (r >= 1 ? -0.1423 / (1 + 1.0529 * Math.sqrt(r) + 0.3334 * r) : 0.0311 * Math.log(r) - 0.048 + 0.002 * r * Math.log(r) - 0.0116 * r);
+    const metals = [["Al", 2.07], ["Cu", 2.67], ["Na", 3.93], ["K", 4.86], ["Cs", 5.62]];
+    function draw() {
+      const r0 = s.get().rs, rs = linspace(0.8, 10, 400);
+      const t = rs.map((r) => 1.105 / (r * r)), x = rs.map((r) => -0.458 / r), c = rs.map(ec), tot = rs.map((r, i) => t[i] + x[i] + c[i]);
+      plot(cv, { xlim: [0.8, 10], ylim: [-0.6, 0.6], xlabel: "r_s (bohr)", ylabel: "energy per electron (Ha)", series: [{ x: rs, y: t, label: "kinetic" }, { x: rs, y: x, label: "exchange" }, { x: rs, y: c, label: "correlation" }, { x: rs, y: tot, label: "total", width: 3, color: "#222" }], vlines: [{ x: r0 }].concat(metals.map(([n, r]) => ({ x: r, label: n, color: "#aaa" }))) });
+      const T = 1.105 / r0 / r0, X = -0.458 / r0, Cc = ec(r0);
+      out.innerHTML = `At r_s = ${r0.toFixed(2)}: kinetic ${(27.211 * T).toFixed(2)} eV, exchange ${(27.211 * X).toFixed(2)} eV, correlation ${(27.211 * Cc).toFixed(2)} eV per electron. Correlation is ${(100 * Math.abs(Cc / (T + X + Cc))).toFixed(0)} % of the total here — small, yet comparable to bond energies. The total has its minimum near r_s ≈ 4.2, close to the alkali metals; real metals with ions (Al, Cu) are denser because of the ion cores. At large r_s, exchange and correlation dominate and the gas eventually crystallises (Wigner crystal, r_s ≈ 86 in 3D).`;
+    }
+    redraw([cv], draw); draw();
+  };
+
+  /* symmetric tridiagonal eigen-solver (implicit QL, Numerical Recipes tqli); d diag, e off-diag (e[0] unused) */
+  function tqli(d0, e0) {
+    const n = d0.length, d = d0.slice(), e = e0.slice(), z = Array.from({ length: n }, (_, i) => { const r = new Float64Array(n); r[i] = 1; return r; });
+    for (let i = 1; i < n; i++) e[i - 1] = e[i]; e[n - 1] = 0;
+    for (let l = 0; l < n; l++) { let iter = 0, m;
+      do { for (m = l; m < n - 1; m++) { const dd = Math.abs(d[m]) + Math.abs(d[m + 1]); if (Math.abs(e[m]) <= 1e-15 * dd) break; }
+        if (m !== l) { if (iter++ === 60) break; let g = (d[l + 1] - d[l]) / (2 * e[l]), r = Math.hypot(g, 1); g = d[m] - d[l] + e[l] / (g + (g >= 0 ? Math.abs(r) : -Math.abs(r)));
+          let s = 1, c = 1, p = 0, i;
+          for (i = m - 1; i >= l; i--) { let f = s * e[i]; const b = c * e[i]; r = Math.hypot(f, g); e[i + 1] = r; if (r === 0) { d[i + 1] -= p; e[m] = 0; break; }
+            s = f / r; c = g / r; g = d[i + 1] - p; r = (d[i] - g) * s + 2 * c * b; p = s * r; d[i + 1] = g + p; g = c * r - b;
+            for (let k = 0; k < n; k++) { f = z[k][i + 1]; z[k][i + 1] = s * z[k][i] + c * f; z[k][i] = c * z[k][i] - s * f; } }
+          if (r === 0 && i >= l) continue; d[l] -= p; e[l] = g; e[m] = 0; } } while (m !== l); }
+    const idx = d.map((v, i) => i).sort((a, b) => d[a] - d[b]);
+    return { w: idx.map((i) => d[i]), v: idx.map((i) => z.map((row) => row[i])) };
+  }
+  W._util.tqli = tqli;
+  W.kssolver = function (el) {
+    const b = head(el, "A Kohn–Sham calculation you can watch",
+      "A 1D atom with soft-Coulomb nucleus −Z/√(x²+1) and N electrons (closed shells), solved self-consistently: build v_s = v + v_H + v_xc, diagonalise, fill the lowest orbitals, mix the density, repeat. Choose the functional and watch the density converge.");
+    b.innerHTML = `<div class="w-row">functional <select class="ks-f"><option value="h">Hartree only (no xc)</option><option value="x" selected>simple local exchange</option><option value="sic">exact-exchange-like (−v_H/N self-interaction removal)</option></select>
+      <button class="btn small ks-go">▶ run SCF</button></div>`;
+    const s = sliders(b, [["Z", "nuclear charge Z", 1, 6, 1, 2], ["N", "electrons N (even)", 2, 6, 2, 2], ["mix", "density mixing α", 0.05, 1, 0.05, 0.3]], () => {});
+    const wrap = document.createElement("div"); wrap.className = "w-grid2"; b.appendChild(wrap);
+    const c1 = canvas(wrap, 320, 260), c2 = canvas(wrap, 320, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const M = 141, L = 10, x = linspace(-L, L, M), dx = x[1] - x[0];
+    const K = x.map((xi) => x.map((xj) => 1 / Math.sqrt((xi - xj) ** 2 + 1)));
+    let timer = null;
+    function run() {
+      if (timer) { clearInterval(timer); timer = null; }
+      const v = s.get(), f = b.querySelector(".ks-f").value, Z = v.Z, N = v.N, nocc = N / 2;
+      const vext = x.map((xi) => -Z / Math.sqrt(xi * xi + 1));
+      let n = x.map(() => N / (2 * L)), it = 0, hist = [];
+      function step() {
+        const vH = x.map((_, i) => { let a = 0; for (let j = 0; j < M; j++) a += K[i][j] * n[j]; return a * dx; });
+        const vxc = n.map((ni, i) => (f === "h" ? 0 : f === "x" ? -ni : -vH[i] / N));
+        const d = x.map((_, i) => 1 / (dx * dx) + vext[i] + vH[i] + vxc[i]), e = x.map(() => -0.5 / (dx * dx));
+        const { w, v: V } = tqli(d, e);
+        const nn = x.map((_, i) => { let a = 0; for (let k = 0; k < nocc; k++) a += 2 * V[k][i] * V[k][i] / dx; return a; });
+        const err = Math.sqrt(nn.reduce((a, q, i) => a + (q - n[i]) ** 2, 0) * dx);
+        n = n.map((q, i) => (1 - v.mix) * q + v.mix * nn[i]); it++; hist.push(Math.max(err, 1e-12));
+        plot(c1, { xlim: [-L, L], ylim: [-Z - 0.5, Math.max(1.5, Math.max(...n) * 1.2)], xlabel: "x (bohr)", series: [{ x, y: n, label: "density n(x)", width: 3 }, { x, y: x.map((_, i) => vext[i] + vH[i] + vxc[i]), label: "v_s(x)" }, { x, y: vext, label: "v_ext", dash: [4, 3] }] });
+        plot(c2, { xlim: [1, Math.max(10, hist.length)], ylim: [1e-8, 10], logy: true, xlabel: "SCF iteration", ylabel: "density change", series: [{ x: hist.map((_, i) => i + 1), y: hist, points: true, r: 3 }, { x: hist.map((_, i) => i + 1), y: hist }] });
+        out.innerHTML = `iteration ${it}: ‖n_out − n_in‖ = ${err.toExponential(2)}; occupied eigenvalues ${w.slice(0, nocc).map((q) => q.toFixed(4)).join(", ")} Ha. ${f === "h" ? "Without exchange-correlation each electron repels itself: the orbitals are too high and the density too spread out." : f === "x" ? "A local functional removes part of the self-interaction; its potential decays too fast far from the atom, so the HOMO is too shallow." : "Removing v_H/N mimics exact exchange for a closed shell: the potential gets the correct −1/|x| tail and the HOMO deepens."} Try α = 1 with N = 6: plain substitution can oscillate — the reason DFT codes use Pulay/Broyden mixing.`;
+        if (err < 1e-8 || it > 200) { clearInterval(timer); timer = null; }
+      }
+      timer = setInterval(step, 120);
+    }
+    b.querySelector(".ks-go").onclick = run;
+    redraw([c1, c2], () => {}); run();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
