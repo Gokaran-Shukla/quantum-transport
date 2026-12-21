@@ -544,6 +544,29 @@
     redraw([c1, c2], draw); draw();
   };
 
+  W.scflevel = function (el) {
+    const b = head(el, "A self-consistent level: charging and rectification",
+      "One spin-degenerate level ε₀ above E_F between wide-band leads, with bias split μ_L = +V/2, μ_R = −V/2. The level moves with its own charge, ε = ε₀ + U(n − n₀) + (½ − η)V, where η is the fraction of the bias dropped at the left contact. The solid curve is self-consistent; the dashed one ignores charging (U = 0). Make the contacts asymmetric and turn on U to see the I–V curve rectify.");
+    const s = sliders(b, [["e0", "level ε₀ (eV)", 0, 1.5, 0.05, 0.5], ["gL", "Γ_L (eV)", 0.005, 0.2, 0.005, 0.1], ["gR", "Γ_R (eV)", 0.005, 0.2, 0.005, 0.02], ["U", "charging energy U (eV)", 0, 2, 0.05, 1], ["eta", "η (bias drop at left contact)", 0, 1, 0.05, 0.5]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const occ = (e, gL, gR, mL, mR) => { const g = gL + gR; return 2 * (gL * (0.5 + Math.atan(2 * (mL - e) / g) / PI) + gR * (0.5 + Math.atan(2 * (mR - e) / g) / PI)) / g; };
+    const cur = (e, gL, gR, mL, mR) => { const g = gL + gR; return 77.48 * 2 * gL * gR / g * (Math.atan(2 * (mL - e) / g) - Math.atan(2 * (mR - e) / g)); }; // 2e/h = 77.48 uA/V
+    function solveV(V, v, U) {
+      const n0 = occ(v.e0, v.gL, v.gR, 0, 0); let n = n0, e = v.e0;
+      for (let i = 0; i < 400; i++) { e = v.e0 + U * (n - n0) + (0.5 - v.eta) * V; const nn = occ(e, v.gL, v.gR, V / 2, -V / 2); if (Math.abs(nn - n) < 1e-9) break; n += 0.2 * (nn - n); }
+      return cur(e, v.gL, v.gR, V / 2, -V / 2);
+    }
+    function draw() {
+      const v = s.get(), Vs = linspace(-3, 3, 241);
+      const I1 = Vs.map((V) => solveV(V, v, v.U)), I0 = Vs.map((V) => solveV(V, v, 0));
+      const m = Math.max(...I1.map(Math.abs), ...I0.map(Math.abs), 1e-3);
+      plot(cv, { xlim: [-3, 3], ylim: [-1.1 * m, 1.1 * m], xlabel: "bias V (V)", ylabel: "current I (μA)", series: [{ x: Vs, y: I1, label: "self-consistent" }, { x: Vs, y: I0, dash: [5, 4], label: "U = 0" }] });
+      const ip = solveV(3, v, v.U), im = solveV(-3, v, v.U);
+      out.innerHTML = `At ±3 V: I(+3 V) = ${ip.toFixed(2)} μA, I(−3 V) = ${im.toFixed(2)} μA, rectification ratio |I(+)/I(−)| = <b>${Math.abs(ip / im).toFixed(2)}</b>. The saturated current is (2e/ħ)·Γ_LΓ_R/Γ; charging shifts the bias at which the level enters the window, and that shift depends on which contact fills the level.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
