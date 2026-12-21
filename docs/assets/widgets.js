@@ -735,6 +735,31 @@
     redraw([c1, c2], draw); draw();
   };
 
+  W.isinglive = function (el) {
+    const b = head(el, "The 2D Ising model, live",
+      "Metropolis (local flips) or Wolff (cluster flips) on a 96 × 96 torus. Near T_c ≈ 2.269 the domains are fractal on all scales; local updates crawl (critical slowing down) while the cluster algorithm decorrelates in a few steps.");
+    const s = sliders(b, [["T", "temperature T (J/k_B)", 1.5, 3.5, 0.01, 2.27]], () => {});
+    const row = document.createElement("div"); row.className = "w-row"; b.appendChild(row);
+    const btn = document.createElement("button"); btn.className = "btn small ghost"; btn.textContent = "Switch to Wolff"; row.appendChild(btn);
+    const cv = canvas(b, 384, 384), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const L = 96; let spin = new Int8Array(L * L).map(() => (Math.random() < 0.5 ? 1 : -1)), wolffMode = false, mhist = [];
+    btn.onclick = () => { wolffMode = !wolffMode; btn.textContent = wolffMode ? "Switch to Metropolis" : "Switch to Wolff"; };
+    const idx = (i, j) => ((i + L) % L) * L + ((j + L) % L);
+    function metroSweep(T) { for (let n = 0; n < L * L; n++) { const i = (Math.random() * L) | 0, j = (Math.random() * L) | 0, k = idx(i, j);
+      const nb = spin[idx(i + 1, j)] + spin[idx(i - 1, j)] + spin[idx(i, j + 1)] + spin[idx(i, j - 1)], dE = 2 * spin[k] * nb;
+      if (dE <= 0 || Math.random() < Math.exp(-dE / T)) spin[k] = -spin[k]; } }
+    function wolffStep(T) { const p = 1 - Math.exp(-2 / T); let flipped = 0;
+      while (flipped < L * L) { const i0 = (Math.random() * L) | 0, j0 = (Math.random() * L) | 0, s0 = spin[idx(i0, j0)], st = [[i0, j0]]; spin[idx(i0, j0)] = -s0; flipped++;
+        while (st.length) { const [a, c] = st.pop(); for (const [x, y] of [[a + 1, c], [a - 1, c], [a, c + 1], [a, c - 1]]) { const k = idx(x, y); if (spin[k] === s0 && Math.random() < p) { spin[k] = -s0; st.push([x, y]); flipped++; } } } } }
+    function render() { const ctx = cv.ctx, px = 384 / L; for (let i = 0; i < L; i++) for (let j = 0; j < L; j++) { ctx.fillStyle = spin[i * L + j] > 0 ? "#3b6fd8" : "#f2efe8"; ctx.fillRect(j * px, i * px, px + 0.5, px + 0.5); } }
+    let running = true;
+    function loop() { if (!document.body.contains(cv.c)) return; const T = s.get().T; if (running) { wolffMode ? wolffStep(T) : metroSweep(T); }
+      render(); let m = 0; for (let k = 0; k < L * L; k++) m += spin[k]; m /= L * L; mhist.push(m); if (mhist.length > 200) mhist.shift();
+      out.innerHTML = `${wolffMode ? "Wolff (≈ one sweep of cluster flips per frame)" : "Metropolis (one sweep per frame)"} · magnetisation m = ${m.toFixed(3)} · T/T_c = ${(T / 2.269).toFixed(3)}`;
+      requestAnimationFrame(loop); }
+    redraw([cv], render); render(); requestAnimationFrame(loop);
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
