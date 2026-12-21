@@ -391,6 +391,20 @@
    "solution": "import numpy as np\n\ndef quasiparticle_weight(Sigma, wn):\n    im = np.imag(Sigma)\n    Z1 = 1 / (1 - im[0] / wn[0])\n    Z2 = 1 / (1 - (im[1] - im[0]) / (wn[1] - wn[0]))\n    return Z1, Z2",
    "starter": "import numpy as np\n\ndef quasiparticle_weight(Sigma, wn):\n    return 1.0, 1.0",
    "tests": "import numpy as np\nimport qt\nZs = []\nfor U in (0.5, 1.5, 2.5):\n    r = qt.ipt_bethe(U, beta=100.0, n_iw=400)\n    Z1, Z2 = quasiparticle_weight(r[\"Sigma\"], r[\"iw\"])\n    check(abs(Z1 - r[\"Z\"]) < 1e-10, f\"U = {U}: Z1 matches the library ({Z1:.4f})\")\n    check(abs(Z1 - Z2) < 0.12 * Z1, f\"U = {U}: the two estimates agree to about 10 % at this temperature ({Z1:.4f} vs {Z2:.4f})\")\n    Zs.append(Z1)\ncheck(Zs[0] > Zs[1] > Zs[2] > 0.1, f\"Z decreases with U in the metal: {np.round(Zs, 3)}\")"
+  },
+  {
+   "id": "33-correlated-metal-transport-ex1",
+   "title": "The Planckian coefficient",
+   "solution": "def planckian_alpha(drho_dT, n, mstar):\n    e, me, hbar, kB = 1.602176634e-19, 9.1093837e-31, 1.054571817e-34, 1.380649e-23\n    slope = drho_dT * 1e-8                 # uOhm cm / K -> Ohm m / K\n    return e ** 2 * n / (mstar * me) * hbar / kB * slope",
+   "starter": "def planckian_alpha(drho_dT, n, mstar):\n    return 0.0",
+   "tests": "import numpy as np\n# Bi2212-like numbers (Legros et al. 2019): slope ~ 0.62 uOhm cm/K per CuO2 plane density, n ~ 6.8e27 m^-3, m* ~ 8.4 m_e\na = planckian_alpha(0.62, 6.8e27, 8.4)\ncheck(0.5 < a < 2.0, f\"a cuprate strange metal is Planckian: alpha = {a:.2f}\")\ncheck(abs(planckian_alpha(1.0, 1e28, 1.0) / planckian_alpha(0.5, 1e28, 1.0) - 2) < 1e-12, \"alpha is proportional to the slope\")\n# copper: d(rho)/dT ~ 0.0068 uOhm cm/K at room temperature, n = 8.5e28, m* = 1.4\ncheck(planckian_alpha(0.0068, 8.5e28, 1.4) < 3, \"copper: phonon scattering above Theta_D is also near the bound (alpha ~ 1-3)\")"
+  },
+  {
+   "id": "33-correlated-metal-transport-ex2",
+   "title": "Poiseuille flow with momentum relaxation",
+   "solution": "import numpy as np\n\ndef poiseuille(W, nu, tau, a=1.0, N=400):\n    y = np.linspace(0, W, N + 2); h = y[1] - y[0]\n    M = (np.diag(np.full(N, -2.0)) + np.diag(np.ones(N - 1), 1) + np.diag(np.ones(N - 1), -1)) * nu / h ** 2\n    M -= np.eye(N) / tau\n    u = np.zeros(N + 2)\n    u[1:-1] = np.linalg.solve(M, -a * np.ones(N))      # u = 0 at both walls (no slip)\n    return y, u",
+   "starter": "import numpy as np\n\ndef poiseuille(W, nu, tau, a=1.0, N=400):\n    y = np.linspace(0, W, N + 2)\n    return y, np.zeros_like(y)",
+   "tests": "import numpy as np\nW, nu, tau = 1.0, 0.01, 5.0\ny, u = poiseuille(W, nu, tau)\nlam = np.sqrt(nu * tau)\nexact = tau * (1 - np.cosh((y - W / 2) / lam) / np.cosh(W / (2 * lam)))\ncheck(np.max(abs(u - exact)) < 1e-3 * tau, \"matches the analytic profile\")\ny, u = poiseuille(1.0, 1e-4, 1e9)\ncheck(np.allclose(u, u[::-1]) and abs(np.trapezoid(u, y) - 1 / (12 * 1e-4)) / (1 / (12 * 1e-4)) < 1e-3, \"no momentum relaxation: symmetric parabolic Poiseuille profile, flux W^3 a / 12 nu\")\ny, u = poiseuille(1.0, 1e-6, 1.0)\ncheck(abs(np.median(u) - 1.0) < 1e-3, \"tiny viscosity: flat Ohmic profile u = a tau away from thin boundary layers\")"
   }
  ],
  "challenges": []
