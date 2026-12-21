@@ -1,0 +1,24 @@
+{
+  "title": "Quantum Transport Mastery",
+  "upload_type": "lesson",
+  "description": "An interactive course in quantum transport: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport and quantum Monte Carlo.",
+  "creators": [
+    {
+      "name": "Shukla, Gokaran",
+      "orcid": "0000-0001-9332-3332"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Gokaran-Shukla/quantum-transport",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://gokaran-shukla.github.io/quantum-transport/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "license": "cc-by-4.0"
+}

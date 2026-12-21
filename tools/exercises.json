@@ -1,0 +1,61 @@
+{
+ "exercises": [
+  {
+   "id": "01-transport-scales-landauer-ex1",
+   "title": "The Landauer current",
+   "solution": "import numpy as np\n\nTWO_E_OVER_H = 77.48091729  # 2e/h in microamperes per eV of energy window (= 2e^2/h in uS times 1 V)\n\ndef fermi(E, mu, kT):\n    return 1.0 / (np.exp(np.clip((E - mu) / kT, -700, 700)) + 1.0)\n\ndef landauer(T, E, V, kT):\n    window = fermi(E, V / 2, kT) - fermi(E, -V / 2, kT)\n    return TWO_E_OVER_H * np.trapezoid(T * window, E)\n\ndef conductance(T, E, kT):\n    f = fermi(E, 0.0, kT)\n    return np.trapezoid(T * f * (1 - f) / kT, E)",
+   "starter": "import numpy as np\n\ndef landauer(T, E, V, kT):\n    return 0.0\n\ndef conductance(T, E, kT):\n    return 0.0",
+   "tests": "import numpy as np\nE = np.linspace(-1, 1, 20001)\ncheck_close(landauer(np.ones_like(E), E, 0.1, 0.005), 7.748, \"one perfect channel at 0.1 V carries G0 * V = 7.75 uA\", tol=1e-3)\ncheck_close(conductance(np.ones_like(E), E, 0.01), 1.0, \"a perfect channel has G = G0\", tol=1e-6)\ncheck_close(conductance(3 * np.ones_like(E), E, 0.01), 3.0, \"three channels\", tol=1e-6)\nTstep = (E > 0.05).astype(float)\ncheck(landauer(Tstep, E, 0.02, 0.001) < 1e-6, \"no current if the channel opens above the bias window\")\ncheck_close(landauer(Tstep, E, 0.3, 0.001), 77.48091729 * 0.10, \"only the part of the window above 0.05 eV conducts\", tol=1e-2)"
+  },
+  {
+   "id": "01-transport-scales-landauer-ex2",
+   "title": "Channels of a ballistic strip",
+   "solution": "import numpy as np\n\nHB2M = 38.0998  # hbar^2 / (2 m_e) in meV nm^2\n\ndef n_channels(EF_meV, W_nm, mstar):\n    E1 = HB2M / mstar * (np.pi / W_nm) ** 2      # lowest transverse energy\n    if EF_meV <= E1:\n        return 0\n    return int(np.floor(np.sqrt(EF_meV / E1)))   # largest n with n^2 E1 < EF\n\ndef ballistic_G(EF_meV, W_nm, mstar):\n    return float(n_channels(EF_meV, W_nm, mstar))",
+   "starter": "import numpy as np\n\ndef n_channels(EF_meV, W_nm, mstar):\n    return 1\n\ndef ballistic_G(EF_meV, W_nm, mstar):\n    return 1.0",
+   "tests": "check(n_channels(10.0, 100.0, 0.067) == 4, \"GaAs 2DEG, EF = 10 meV, W = 100 nm: 4 modes\")\ncheck(n_channels(10.0, 30.0, 0.067) == 1, \"a 30 nm constriction keeps one mode\")\ncheck(n_channels(10.0, 10.0, 0.067) == 0, \"a 10 nm constriction is pinched off\")\ncheck_close(ballistic_G(10.0, 200.0, 0.067), 8.0, \"doubling the width doubles the modes (approximately)\")\nimport numpy as np\nkF = np.sqrt(0.067 * 10.0 / 38.0998)\ncheck(abs(n_channels(10.0, 500.0, 0.067) - kF * 500 / np.pi) < 1.0, \"M is close to kF W / pi for a wide strip\")"
+  },
+  {
+   "id": "02-scattering-1d-ex1",
+   "title": "Transfer matrix for any piecewise potential",
+   "solution": "import numpy as np\n\nHB2M = 0.0380998  # eV nm^2\n\ndef transmission(E, V, widths, m=1.0):\n    V = np.asarray(V, dtype=float)\n    k = np.sqrt((E - V + 0j) / (HB2M / m))           # complex: imaginary where E < V\n    k = np.where(np.abs(k) < 1e-12, 1e-12, k)       # avoid k = 0 exactly at a band edge\n    xs = np.concatenate([[0.0], np.cumsum(widths)])  # interfaces x_0 .. x_{N-2}\n    M = np.eye(2, dtype=complex)\n    for j, x in enumerate(xs):\n        k1, k2 = k[j], k[j + 1]\n        Mj = np.array([[(k2 + k1) * np.exp(1j * (k1 - k2) * x), (k2 - k1) * np.exp(-1j * (k1 + k2) * x)],\n                       [(k2 - k1) * np.exp(1j * (k1 + k2) * x), (k2 + k1) * np.exp(-1j * (k1 - k2) * x)]]) / (2 * k2)\n        M = Mj @ M\n    t = np.linalg.det(M) / M[1, 1]\n    return float(np.real(k[-1] / k[0]) * abs(t) ** 2)",
+   "starter": "import numpy as np\n\ndef transmission(E, V, widths, m=1.0):\n    return 1.0",
+   "tests": "import numpy as np\nV0, a = 1.0, 0.5\nkap = np.sqrt((V0 - 0.4) / 0.0380998)\nexact = 1 / (1 + V0 ** 2 * np.sinh(kap * a) ** 2 / (4 * 0.4 * (V0 - 0.4)))\ncheck_close(transmission(0.4, [0, V0, 0], [a]), exact, \"rectangular barrier below the top\", tol=1e-9)\ncheck_close(transmission(0.3, [0, 0, 0], [2.0]), 1.0, \"no barrier: T = 1\", tol=1e-12)\nk1, k2 = np.sqrt(1.0 / 0.0380998), np.sqrt(0.5 / 0.0380998)\ncheck_close(transmission(1.0, [0, 0.5], []), 4 * k1 * k2 / (k1 + k2) ** 2, \"a single step uses the velocity factor\", tol=1e-9)\nk_in = np.sqrt((1.6 - 1.0) / 0.0380998)\ncheck_close(transmission(1.6, [0, 1.0, 0], [np.pi / k_in]), 1.0, \"over-barrier resonance at k a = pi\", tol=1e-9)\ncheck(transmission(0.5, [0, 1, 0, 1, 0], [0.5, 2.0, 0.5]) <= 1.0, \"a double barrier never exceeds T = 1\")"
+  },
+  {
+   "id": "02-scattering-1d-ex2",
+   "title": "WKB versus exact",
+   "solution": "import numpy as np\n\nHB2M = 0.0380998\n\ndef wkb_T(E, Vfun, x):\n    V = Vfun(x)\n    kappa = np.sqrt(np.clip(V - E, 0, None) / HB2M)     # zero where classically allowed\n    return float(np.exp(-2 * np.trapezoid(kappa, x)))\n\ndef fn_exponent(phi, F):\n    # 2 * int_0^{phi/F} sqrt((phi - F x)/HB2M) dx = (4/3) phi^{3/2} / (F sqrt(HB2M))\n    return 4 * phi ** 1.5 / (3 * F * np.sqrt(HB2M))",
+   "starter": "import numpy as np\n\ndef wkb_T(E, Vfun, x):\n    return 1.0\n\ndef fn_exponent(phi, F):\n    return 0.0",
+   "tests": "import numpy as np\nx = np.linspace(-1, 6, 70001)\ntri = lambda x: np.where(x > 0, 4.5 - 1.0 * x, 0.0)\ncheck_close(np.log(wkb_T(0.0, tri, x)), -fn_exponent(4.5, 1.0), \"WKB integral reproduces the Fowler-Nordheim exponent\", tol=1e-2)\nsq = lambda x: np.where((x > 0) & (x < 1.0), 2.0, 0.0)\nkap = np.sqrt(1.0 / 0.0380998)\ncheck_close(np.log(wkb_T(1.0, sq, x)), -2 * kap * 1.0, \"square barrier: exponent 2 kappa a\", tol=1e-2)\ncheck(fn_exponent(4.5, 2.0) < fn_exponent(4.5, 1.0), \"a stronger field thins the barrier\")\ncheck_close(fn_exponent(4.5, 1.0), 4 * 4.5 ** 1.5 / (3 * np.sqrt(0.0380998)), \"formula\", tol=1e-9)"
+  },
+  {
+   "id": "03-second-quantization-ex1",
+   "title": "Build and test fermion operators",
+   "solution": "import numpy as np\n\ndef annihilators(M):\n    sp = np.array([[0.0, 1.0], [0.0, 0.0]])   # removes an electron: |1> -> |0>\n    Z = np.diag([1.0, -1.0])\n    I = np.eye(2)\n    ops = []\n    for j in range(M):\n        m = np.array([[1.0]])\n        for k in range(M):\n            m = np.kron(m, Z if k < j else (sp if k == j else I))\n        ops.append(m)\n    return ops\n\ndef number_op(cs):\n    return sum(c.T @ c for c in cs)",
+   "starter": "import numpy as np\n\ndef annihilators(M):\n    return [np.eye(2 ** M) for _ in range(M)]\n\ndef number_op(cs):\n    return np.zeros_like(cs[0])",
+   "tests": "import numpy as np\ncs = annihilators(3)\nok = True\nfor i in range(3):\n    for j in range(3):\n        ok &= np.allclose(cs[i] @ cs[j].T + cs[j].T @ cs[i], np.eye(8) * (i == j))\n        ok &= np.allclose(cs[i] @ cs[j] + cs[j] @ cs[i], 0)\ncheck(ok, \"canonical anticommutation relations hold for all pairs\")\nN = number_op(cs)\ncheck_close(np.diag(N), [bin(k).count(\"1\") for k in range(8)], \"the number operator counts the set bits\")\nvac = np.zeros(8); vac[0] = 1\ns12 = cs[0].T @ cs[1].T @ vac\ns21 = cs[1].T @ cs[0].T @ vac\ncheck_close(s12, -s21, \"c0^dag c1^dag |0> = - c1^dag c0^dag |0>\")\ncheck(np.allclose(cs[1].T @ cs[1].T, 0), \"Pauli principle: (c^dag)^2 = 0\")"
+  },
+  {
+   "id": "03-second-quantization-ex2",
+   "title": "The Hubbard dimer exactly",
+   "solution": "import numpy as np\nfrom qt import fock_ops\n\ndef dimer_ground_energy(t, U):\n    c = fock_ops(4)                          # 1up, 1dn, 2up, 2dn\n    n = [ci.T @ ci for ci in c]\n    H = -t * sum(c[a].T @ c[b] + c[b].T @ c[a] for a, b in [(0, 2), (1, 3)])\n    H = H + U * (n[0] @ n[1] + n[2] @ n[3])\n    N = np.real(np.diag(sum(n)))\n    idx = np.where(np.isclose(N, 2))[0]      # the 6-dimensional two-electron sector\n    return float(np.linalg.eigvalsh(H[np.ix_(idx, idx)])[0])",
+   "starter": "import numpy as np\nfrom qt import fock_ops\n\ndef dimer_ground_energy(t, U):\n    return 0.0",
+   "tests": "import numpy as np\nfor U in (0.0, 2.0, 8.0):\n    check_close(dimer_ground_energy(1.0, U), (U - np.sqrt(U * U + 16)) / 2, f\"U = {U}: E0 = (U - sqrt(U^2+16t^2))/2\", tol=1e-9)\ncheck_close(dimer_ground_energy(0.5, 4.0), (4 - np.sqrt(16 + 4)) / 2, \"scales with t\", tol=1e-9)\ncheck(dimer_ground_energy(1.0, 100.0) > -0.05, \"large U: E0 -> -4t^2/U\")"
+  },
+  {
+   "id": "04-tight-binding-ex1",
+   "title": "SSH chain: bulk gap and end states",
+   "solution": "import numpy as np\nfrom qt import ssh\n\ndef ssh_bands(v, w, k):\n    e = np.abs(v + w * np.exp(1j * np.asarray(k)))\n    return np.stack([-e, e], axis=1)\n\ndef end_states(v, w, N):\n    E = np.linalg.eigvalsh(ssh(N, v, w))\n    return int(np.sum(np.abs(E) < 1e-6))",
+   "starter": "import numpy as np\nfrom qt import ssh\n\ndef ssh_bands(v, w, k):\n    return np.zeros((len(k), 2))\n\ndef end_states(v, w, N):\n    return 0",
+   "tests": "import numpy as np\nk = np.linspace(-np.pi, np.pi, 101)\nB = ssh_bands(1.0, 0.6, k)\ncheck_close(B[50], [-1.6, 1.6], \"k = 0: |v + w|\")\ncheck_close(B[0], [-0.4, 0.4], \"zone edge: |v - w| (the gap edge)\")\ncheck(end_states(1.0, 0.5, 30) == 0, \"v > w: trivial, no end states\")\ncheck(end_states(0.5, 1.0, 30) == 2, \"w > v: topological, one zero mode at each end\")\ncheck(end_states(1.0, 1.0, 30) == 0, \"v = w: gapless bulk, no isolated end states\")"
+  },
+  {
+   "id": "04-tight-binding-ex2",
+   "title": "Ballistic conductance from a band structure",
+   "solution": "import numpy as np\nfrom qt import bands_1d\n\ndef n_channels(H0, H1, E, nk=2001):\n    k = np.linspace(-np.pi, np.pi, nk, endpoint=False)\n    bands = bands_1d(H0, H1, k) - E                 # shape (nk, nbands)\n    nxt = np.roll(bands, -1, axis=0)                # periodic in k\n    up = (bands < 0) & (nxt >= 0)                   # crossing E from below as k increases: positive slope\n    return int(up.sum())",
+   "starter": "import numpy as np\nfrom qt import bands_1d\n\ndef n_channels(H0, H1, E, nk=2001):\n    return 0",
+   "tests": "import numpy as np\nfrom qt import graphene_ribbon\ncheck(n_channels(np.array([[0.0]]), np.array([[-1.0]]), 0.3) == 1, \"a chain inside its band has one channel\")\ncheck(n_channels(np.array([[0.0]]), np.array([[-1.0]]), 2.5) == 0, \"outside the band: no channel\")\nH0, H1 = graphene_ribbon(5, \"armchair\")\ncheck(n_channels(H0, H1, 0.05) == 1, \"metallic armchair ribbon (W = 5) has one channel at the Dirac point\")\nH0, H1 = graphene_ribbon(6, \"armchair\")\ncheck(n_channels(H0, H1, 0.05) == 0, \"W = 6 armchair ribbon is gapped\")\nH0, H1 = graphene_ribbon(8, \"zigzag\")\ncheck(n_channels(H0, H1, 0.3) == 1, \"zigzag ribbon near E = 0 has one channel\")\ncheck(n_channels(H0, H1, 1.2) >= 3, \"more subbands open at higher energy\")"
+  }
+ ],
+ "challenges": []
+}

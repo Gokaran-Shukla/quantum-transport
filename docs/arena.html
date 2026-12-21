@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Arena · Quantum Transport Mastery</title>
+<meta name="description" content="Learn quantum transport from Landauer to the research frontier: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport with DMFT, slave bosons and tensor networks, and quantum Monte Carlo, with interactive simulations and Python running in your browser">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d4fc2'/><text x='50' y='68' text-anchor='middle' fill='white' font-family='serif' font-weight='bold' font-size='54'>ψ</text></svg>">
+<script>try{var t=localStorage.getItem('qt-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css?v=530408302f">
+<link rel="stylesheet" href="assets/style.css?v=530408302f">
+<link rel="stylesheet" href="assets/pygments.css?v=530408302f">
+<script src="assets/quizbank.js?v=530408302f" defer></script>
+</head>
+<body data-page="arena" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">ψ</span> <span>Quantum Transport Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="lab.html">Transport Lab</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-transport-scales-landauer.html" data-mod="01-transport-scales-landauer"><span class="mnum">1</span><span class="mtitle">Quantum Transport: Scales, Regimes and the Landauer Picture</span><span class="mprog" data-mod="01-transport-scales-landauer"></span></a></li><li class=""><a href="modules/02-scattering-1d.html" data-mod="02-scattering-1d"><span class="mnum">2</span><span class="mtitle">Scattering in One Dimension and the Probability Current</span><span class="mprog" data-mod="02-scattering-1d"></span></a></li><li class=""><a href="modules/03-second-quantization.html" data-mod="03-second-quantization"><span class="mnum">3</span><span class="mtitle">Second Quantisation for Transport</span><span class="mprog" data-mod="03-second-quantization"></span></a></li><li class=""><a href="modules/04-tight-binding.html" data-mod="04-tight-binding"><span class="mnum">4</span><span class="mtitle">Tight-Binding Models and Band Structure</span><span class="mprog" data-mod="04-tight-binding"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a> · <a href="lab.html">Lab</a></div></aside>
+  <main class="content" id="main">
+<h1>Practice Arena</h1>
+<p class="lede">Random questions drawn from the whole course. Choose modules and the number of questions.
+Wrong answers go into your <b>review deck</b>.</p>
+<div class="arena-setup" id="arena-setup"></div>
+<div id="arena"></div>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js?v=530408302f" defer></script>
+<script src="assets/widgets.js?v=530408302f" defer></script>
+<script src="assets/app.js?v=530408302f" defer></script>
+</body>
+</html>

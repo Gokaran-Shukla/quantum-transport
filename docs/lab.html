@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transport Lab · Quantum Transport Mastery</title>
+<meta name="description" content="Learn quantum transport from Landauer to the research frontier: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport with DMFT, slave bosons and tensor networks, and quantum Monte Carlo, with interactive simulations and Python running in your browser">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d4fc2'/><text x='50' y='68' text-anchor='middle' fill='white' font-family='serif' font-weight='bold' font-size='54'>ψ</text></svg>">
+<script>try{var t=localStorage.getItem('qt-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css?v=530408302f">
+<link rel="stylesheet" href="assets/style.css?v=530408302f">
+<link rel="stylesheet" href="assets/pygments.css?v=530408302f">
+
+</head>
+<body data-page="lab" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">ψ</span> <span>Quantum Transport Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="lab.html">Transport Lab</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-transport-scales-landauer.html" data-mod="01-transport-scales-landauer"><span class="mnum">1</span><span class="mtitle">Quantum Transport: Scales, Regimes and the Landauer Picture</span><span class="mprog" data-mod="01-transport-scales-landauer"></span></a></li><li class=""><a href="modules/02-scattering-1d.html" data-mod="02-scattering-1d"><span class="mnum">2</span><span class="mtitle">Scattering in One Dimension and the Probability Current</span><span class="mprog" data-mod="02-scattering-1d"></span></a></li><li class=""><a href="modules/03-second-quantization.html" data-mod="03-second-quantization"><span class="mnum">3</span><span class="mtitle">Second Quantisation for Transport</span><span class="mprog" data-mod="03-second-quantization"></span></a></li><li class=""><a href="modules/04-tight-binding.html" data-mod="04-tight-binding"><span class="mnum">4</span><span class="mtitle">Tight-Binding Models and Band Structure</span><span class="mprog" data-mod="04-tight-binding"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a> · <a href="lab.html">Lab</a></div></aside>
+  <main class="content" id="main">
+<h1>Transport Lab</h1>
+<p class="lede">A scratch pad for quantum transport. Write any Python: NumPy and the course library <code>qt</code>
+(<a href="assets/qt.py">source</a>) are available, as are SciPy and Matplotlib (loaded on first use). Your code is saved in this
+browser. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs it. Below the editor are the course's main interactive simulators.</p>
+<div class="code runnable" data-lang="python" data-mode=""><div class="code-head"><span class="code-label">Python</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span class="ln"><span class="kn">from</span><span class="w"> </span><span class="nn">qt</span><span class="w"> </span><span class="kn">import</span> <span class="n">chain</span><span class="p">,</span> <span class="n">transmission_1d</span><span class="p">,</span> <span class="n">landauer_current</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1"># A 1D chain with a double barrier: a resonant-tunnelling device</span>
+</span><span class="ln"><span class="n">eps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">30</span><span class="p">);</span> <span class="n">eps</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span> <span class="o">=</span> <span class="n">eps</span><span class="p">[</span><span class="mi">19</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.5</span>        <span class="c1"># two barriers (in units of the hopping t)</span>
+</span><span class="ln"><span class="n">E</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.9</span><span class="p">,</span> <span class="mf">1.9</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+</span><span class="ln"><span class="n">T</span> <span class="o">=</span> <span class="n">transmission_1d</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">tr</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">T</span><span class="p">):</span>
+</span><span class="ln">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"E = </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> t   T(E) = </span><span class="si">{</span><span class="n">tr</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">print</span><span class="p">(</span><span class="s2">"current at 0.2 V, kT = 0.01:"</span><span class="p">,</span> <span class="n">landauer_current</span><span class="p">(</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">transmission_1d</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">eps</span><span class="p">),</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">kT</span><span class="o">=</span><span class="mf">0.01</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>import numpy as np
+from qt import chain, transmission_1d, landauer_current
+
+# A 1D chain with a double barrier: a resonant-tunnelling device
+eps = np.zeros(30); eps[10] = eps[19] = 1.5        # two barriers (in units of the hopping t)
+E = np.linspace(-1.9, 1.9, 9)
+T = transmission_1d(E, eps, t=1.0)
+for e, tr in zip(E, T):
+    print(f&quot;E = {e:+.2f} t   T(E) = {tr:.4f}&quot;)
+print(&quot;current at 0.2 V, kT = 0.01:&quot;, landauer_current(lambda e: transmission_1d(e, eps), 0.2, kT=0.01))</textarea></div>
+<h2>Landauer transmission of a tight-binding device</h2>
+<div class="widget" data-widget="tbdevice" data-args=""></div>
+<h2>Single-level resonant transport</h2>
+<div class="widget" data-widget="resonant" data-args=""></div>
+<h2>Anderson impurity spectral function</h2>
+<div class="widget" data-widget="kondo" data-args=""></div>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js?v=530408302f" defer></script>
+<script src="assets/widgets.js?v=530408302f" defer></script>
+<script src="assets/app.js?v=530408302f" defer></script>
+</body>
+</html>

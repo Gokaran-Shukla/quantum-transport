@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Quantum Transport Mastery"
+abstract: "An interactive course in quantum transport: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport and quantum Monte Carlo."
+authors:
+  - family-names: Shukla
+    given-names: Gokaran
+    orcid: "https://orcid.org/0000-0001-9332-3332"
+repository-code: "https://github.com/Gokaran-Shukla/quantum-transport"
+url: "https://gokaran-shukla.github.io/quantum-transport/"
+license:
+  - CC-BY-4.0
+  - MIT

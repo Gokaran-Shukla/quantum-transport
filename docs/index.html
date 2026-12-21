@@ -1,7 +1,163 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Quantum Transport Mastery</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:80px auto;padding:0 20px;line-height:1.6">
-<h1>Quantum Transport Mastery</h1>
-<p>The full course is being built and will appear here soon.</p>
-</body></html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Quantum Transport Mastery</title>
+<meta name="description" content="Learn quantum transport from Landauer to the research frontier: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport with DMFT, slave bosons and tensor networks, and quantum Monte Carlo, with interactive simulations and Python running in your browser">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d4fc2'/><text x='50' y='68' text-anchor='middle' fill='white' font-family='serif' font-weight='bold' font-size='54'>ψ</text></svg>">
+<script>try{var t=localStorage.getItem('qt-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css?v=530408302f">
+<link rel="stylesheet" href="assets/style.css?v=530408302f">
+<link rel="stylesheet" href="assets/pygments.css?v=530408302f">
+
+</head>
+<body data-page="home" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">ψ</span> <span>Quantum Transport Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="lab.html">Transport Lab</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-transport-scales-landauer.html" data-mod="01-transport-scales-landauer"><span class="mnum">1</span><span class="mtitle">Quantum Transport: Scales, Regimes and the Landauer Picture</span><span class="mprog" data-mod="01-transport-scales-landauer"></span></a></li><li class=""><a href="modules/02-scattering-1d.html" data-mod="02-scattering-1d"><span class="mnum">2</span><span class="mtitle">Scattering in One Dimension and the Probability Current</span><span class="mprog" data-mod="02-scattering-1d"></span></a></li><li class=""><a href="modules/03-second-quantization.html" data-mod="03-second-quantization"><span class="mnum">3</span><span class="mtitle">Second Quantisation for Transport</span><span class="mprog" data-mod="03-second-quantization"></span></a></li><li class=""><a href="modules/04-tight-binding.html" data-mod="04-tight-binding"><span class="mnum">4</span><span class="mtitle">Tight-Binding Models and Band Structure</span><span class="mprog" data-mod="04-tight-binding"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a> · <a href="lab.html">Lab</a></div></aside>
+  <main class="content" id="main">
+<section class="hero">
+  <h1>Quantum Transport Mastery</h1>
+  <p class="lede">Learn quantum transport from Landauer to the research frontier: scattering theory, Green's functions and NEGF, density functional theory and DFT+NEGF, quantum chemistry, strongly correlated transport with DMFT, slave bosons and tensor networks, and quantum Monte Carlo, with interactive simulations and Python running in your browser. 4 modules, 18 quizzes, 8 auto-graded Python exercises,
+  8 interactive simulations, and a research-grade project with a line-by-line
+  solution after every module.</p>
+  <div class="hero-cta">
+    <a class="btn big" id="continue-btn" href="modules/01-transport-scales-landauer.html">Start the course →</a>
+    <a class="btn ghost big" href="lab.html">Open the Transport Lab</a>
+  </div>
+  <div class="hero-stats" id="hero-stats"></div>
+</section>
+<div class="widget" data-widget="tbdevice" data-args=""></div>
+<section class="features">
+  <div><b>⚡ Simulate devices</b><span>Interactive simulators for transmission, resonant tunnelling, band structures, Kondo resonances, DMFT and Monte Carlo update as you move a slider.</span></div>
+  <div><b>🐍 Python in the page</b><span>Every code example and exercise runs in your browser with NumPy and a transparent course library you can read line by line.</span></div>
+  <div><b>✅ Quizzes and exercises</b><span>Single- and multiple-answer quizzes and auto-graded Python exercises, each with a full explanation.</span></div>
+  <div><b>🔬 Research-level projects</b><span>After every module: a guided project brief, then a complete solution explained line by line, plus the open problems.</span></div>
+</section>
+<h2 class="section-title">The modules</h2>
+<div class="cards"><h3 class="part-title">Part I · Foundations</h3><a class="card" href="modules/01-transport-scales-landauer.html" data-mod="01-transport-scales-landauer"><div class="card-top"><span class="cnum">01</span><span class="pill focus">★★★ Core</span></div><h3>Quantum Transport: Scales, Regimes and the Landauer Picture</h3><p>What changes when a conductor becomes small. The length scales that decide everything (Fermi wavelength, mean free path, phase-coherence length, localisation length); the Drude model and where it fails; ballistic, diffusive, mesoscopic and localised regimes; the Landauer idea that conductance is transmission; the conductance quantum and the contact resistance of a perfect wire; and a map of the methods in this course.</p><div class="card-foot"><span>5 quizzes · 2 exercises · 6 h</span><span class="ring" data-mod="01-transport-scales-landauer"></span></div></a><a class="card" href="modules/02-scattering-1d.html" data-mod="02-scattering-1d"><div class="card-top"><span class="cnum">02</span><span class="pill focus">★★★ Core</span></div><h3>Scattering in One Dimension and the Probability Current</h3><p>The quantum mechanics behind T(E). The probability current and why transmission is a ratio of currents; steps, barriers and tunnelling; the transfer matrix for any piecewise potential; the scattering matrix, its unitarity and time-reversal symmetry; resonant tunnelling through a double barrier; the WKB tunnelling exponent; and scattering on a lattice, which connects to everything that follows.</p><div class="card-foot"><span>5 quizzes · 2 exercises · 7 h</span><span class="ring" data-mod="02-scattering-1d"></span></div></a><a class="card" href="modules/03-second-quantization.html" data-mod="03-second-quantization"><div class="card-top"><span class="cnum">03</span><span class="pill focus">★★★ Core</span></div><h3>Second Quantisation for Transport</h3><p>The language of many electrons. Fock space and occupation numbers; creation and annihilation operators and their anticommutation relations; one- and two-body operators; field operators and the change of basis; the tight-binding, Hubbard and Anderson Hamiltonians that run through this course; the Jordan–Wigner representation for computers; Slater determinants, the Hartree–Fock idea and Wick&#x27;s theorem; and the current operator.</p><div class="card-foot"><span>5 quizzes · 2 exercises · 8 h</span><span class="ring" data-mod="03-second-quantization"></span></div></a><a class="card" href="modules/04-tight-binding.html" data-mod="04-tight-binding"><div class="card-top"><span class="cnum">04</span><span class="pill focus">★★★ Core</span></div><h3>Tight-Binding Models and Band Structure</h3><p>The workhorse of quantum transport. Bloch&#x27;s theorem and the Bloch Hamiltonian; the linear combination of atomic orbitals and Slater–Koster parameters; chains, dimerised chains and the SSH model; the square lattice and graphene with its Dirac cones; effective masses, group velocities and densities of states with van Hove singularities; nanoribbons and edge states; magnetic fields through the Peierls substitution and the Hofstadter butterfly; and the number of channels from a band structure.</p><div class="card-foot"><span>3 quizzes · 2 exercises · 8 h</span><span class="ring" data-mod="04-tight-binding"></span></div></a></div>
+<section id="plan" class="plan"><h2>How this course is organised</h2>
+<p><strong>43 modules in seven parts</strong> take you from the probability current of a single electron to the methods used in current research on quantum transport in real materials. Every module has the same shape:</p>
+<ol>
+<li><strong>Lessons</strong> with the derivations written out in full, interactive simulations, and Python you can run in the page.</li>
+<li><strong>Quizzes</strong> after each idea: single-answer and multiple-answer questions, each with an explanation.</li>
+<li><strong>Auto-graded exercises</strong> in Python (NumPy and the course library <code>qt</code>), each with a line-by-line solution.</li>
+<li><strong>Challenge questions</strong> that need a derivation or an estimate, with full answers.</li>
+<li><strong>A project</strong>: a brief that tells you what to build and how to plan it, milestones, then a complete solution explained line by line.</li>
+<li><strong>The research frontier</strong>: open problems, who works on them, and where to read next.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Modules</th>
+<th>What you will be able to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I · Foundations</td>
+<td>01–05</td>
+<td>Place a device among the length scales, solve 1D scattering problems, use second quantisation, build tight-binding models and derive the Kubo formula</td>
+</tr>
+<tr>
+<td>II · Coherent transport</td>
+<td>06–15</td>
+<td>Compute conductance with the Landauer–Büttiker formalism, Green's functions and Keldysh NEGF; simulate devices under bias; predict noise, interference, localisation, topological edge transport, spin transport and thermoelectric response</td>
+</tr>
+<tr>
+<td>III · Density functional theory</td>
+<td>16–25</td>
+<td>Derive and run Kohn–Sham DFT, choose functionals, basis sets and pseudopotentials, build Wannier models, combine DFT with NEGF, go beyond DFT with GW, include electron–phonon scattering and time dependence</td>
+</tr>
+<tr>
+<td>IV · Quantum chemistry</td>
+<td>26–29</td>
+<td>Run Hartree–Fock, MP2, configuration interaction and coupled cluster, understand multireference methods and DMRG, and model molecular junctions</td>
+</tr>
+<tr>
+<td>V · Strongly correlated transport</td>
+<td>30–36</td>
+<td>Treat Coulomb blockade, the Kondo effect, DMFT and DFT+DMFT, transport in correlated metals, Gutzwiller and slave-boson theories, Luttinger liquids and tensor-network dynamics</td>
+</tr>
+<tr>
+<td>VI · Quantum Monte Carlo</td>
+<td>37–41</td>
+<td>Write and analyse Monte Carlo simulations, run VMC and DMC, determinant and auxiliary-field QMC, continuous-time impurity solvers with analytic continuation, and real-time QMC for transport</td>
+</tr>
+<tr>
+<td>VII · Practice</td>
+<td>42–43</td>
+<td>Use machine learning for transport and electronic structure, and run a complete workflow from a crystal structure to an I–V curve</td>
+</tr>
+</tbody>
+</table>
+<h2>Prerequisites</h2>
+<p>Undergraduate quantum mechanics (Schrödinger equation, operators, perturbation theory), linear algebra, and some Python. Statistical mechanics and solid-state physics at the level of Ashcroft and Mermin help but are reviewed where needed. Modules 03 and 08 build the many-body and Green's-function machinery from scratch.</p>
+<h2>Study plans</h2>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Pace</th>
+<th>Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full course</strong></td>
+<td>8–10 h a week, about 10 months</td>
+<td>Every module in order, every exercise and project</td>
+</tr>
+<tr>
+<td><strong>Device modelling (DFT + NEGF)</strong></td>
+<td>6 h a week, 4 months</td>
+<td>01–02, 04, 06, 08–10, 14, 16–22, 24, 43</td>
+</tr>
+<tr>
+<td><strong>Mesoscopic and topological physics</strong></td>
+<td>6 h a week, 3 months</td>
+<td>01–08, 11–13, 35</td>
+</tr>
+<tr>
+<td><strong>Strongly correlated electrons</strong></td>
+<td>8 h a week, 5 months</td>
+<td>03–05, 08–09, 16–17, 23, 30–36, 37, 39–40</td>
+</tr>
+<tr>
+<td><strong>Electronic-structure methods</strong></td>
+<td>8 h a week, 5 months</td>
+<td>03, 16–21, 23, 26–28, 37–39</td>
+</tr>
+<tr>
+<td><strong>Exam revision</strong></td>
+<td>2 weeks</td>
+<td>The quizzes in the Practice Arena (review deck), the cheat sheet, and the challenge questions</td>
+</tr>
+</tbody>
+</table>
+<h2>Conventions</h2>
+<p>Unless stated otherwise: energies in eV or in units of the hopping <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>; <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℏ</mi><mo>=</mo><mi>e</mi><mo>=</mo><msub><mi>k</mi><mi>B</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\hbar = e = k_B = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord">ℏ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in formulas marked "natural units"; the conductance quantum is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><msup><mi>e</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>h</mi><mo>≈</mo><mn>77.5</mn><mtext> </mtext><mi>μ</mi><mi mathvariant="normal">S</mi></mrow><annotation encoding="application/x-tex">G_0 = 2e^2/h \approx 77.5\,\mu\mathrm{S}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">77.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">μ</span><span class="mord mathrm">S</span></span></span></span> (spin degenerate); retarded Green's functions carry <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>i</mi><mi>η</mi></mrow><annotation encoding="application/x-tex">+i\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord">+</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span>; Fourier transforms use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><mfrac><mrow><mi>d</mi><mi>E</mi></mrow><mrow><mn>2</mn><mi>π</mi><mi mathvariant="normal">ℏ</mi></mrow></mfrac><mtext> </mtext><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>E</mi><mi>t</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">ℏ</mi></mrow></msup><mi>f</mi><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(t) = \int\frac{dE}{2\pi\hbar}\,e^{-iEt/\hbar}f(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.233em;vertical-align:-0.345em;"></span><span class="mop op-symbol small-op" style="margin-right:0.1945em;position:relative;top:-0.0006em;">∫</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="mord mtight">ℏ</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight" style="margin-right:0.0576em;">E</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight" style="margin-right:0.0576em;">E</span><span class="mord mathnormal mtight">t</span><span class="mord mtight">/ℏ</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose">)</span></span></span></span>. Every Python example runs in the page with NumPy and the course library <a href="assets/qt.py"><code>qt.py</code></a>, which you can also download and use on your own computer.</p></section>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js?v=530408302f" defer></script>
+<script src="assets/widgets.js?v=530408302f" defer></script>
+<script src="assets/app.js?v=530408302f" defer></script>
+</body>
+</html>
