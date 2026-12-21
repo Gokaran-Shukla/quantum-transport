@@ -692,6 +692,26 @@
     redraw([cv], draw); draw();
   };
 
+  W.gutzwiller = function (el) {
+    const b = head(el, "Gutzwiller approximation: quasiparticle weight versus U and filling",
+      "Paramagnetic Gutzwiller approximation for the Hubbard model with a semicircular band (half-bandwidth 1). At half filling Z vanishes at the Brinkman–Rice point U_c = 32/3π ≈ 3.40; any doping keeps the system metallic, with Z → 2δ/(1+δ) at large U.");
+    const s = sliders(b, [["n", "filling n (electrons per site)", 0.5, 1, 0.01, 0.9]], draw);
+    const cv = canvas(b, 620, 260), out = document.createElement("div"); out.className = "w-read"; b.appendChild(out);
+    const M = 4000, Eg = linspace(-1, 1, M + 1), rho = Eg.map((e) => 2 / PI * Math.sqrt(Math.max(0, 1 - e * e)));
+    function ekin(n) { let c = 0, k = 0; const dE = 2 / M; for (let i = 0; i < M && c < n / 2; i++) { c += rho[i] * dE; k += Eg[i] * rho[i] * dE; } return 2 * k; }
+    function Zof(U, n) { const ns = n / 2, e0 = ekin(n), lo = Math.max(0, n - 1); let best = 1e9, Z = 1;
+      for (let j = 1; j < 2000; j++) { const d = lo + (ns - lo) * j / 2000, q = (Math.sqrt((ns - d) * (1 - n + d)) + Math.sqrt((ns - d) * d)) ** 2 / (ns * (1 - ns)), E = q * e0 + U * d; if (E < best) { best = E; Z = q; } }
+      return Z; }
+    function draw() {
+      const v = s.get(), Us = linspace(0, 10, 101);
+      const ser = [{ x: Us, y: Us.map((U) => Zof(U, v.n)), label: `n = ${v.n.toFixed(2)}` }, { x: Us, y: Us.map((U) => Zof(U, 1.0)), dash: [5, 4], label: "half filling" }];
+      const dl = 1 - v.n; if (dl > 0) ser.push({ x: [0, 10], y: [2 * dl / (1 + dl), 2 * dl / (1 + dl)], dash: [2, 3], label: "U → ∞ limit" });
+      plot(cv, { xlim: [0, 10], ylim: [0, 1.02], xlabel: "U (half-bandwidth units)", ylabel: "Z = q", series: ser, vlines: [{ x: 32 / (3 * PI), label: "U_c" }] });
+      out.innerHTML = `At U = 4: Z = ${Zof(4, v.n).toFixed(3)} for n = ${v.n.toFixed(2)} (effective mass m*/m = ${(1 / Math.max(Zof(4, v.n), 1e-9)).toFixed(1)}). Doping δ = ${dl.toFixed(2)} gives a large-U Drude weight proportional to 2δ/(1+δ) = ${(2 * dl / (1 + dl)).toFixed(3)}.`;
+    }
+    redraw([cv], draw); draw();
+  };
+
   W.tbdevice = function (el) {
     const b = head(el, "Landauer transmission of a tight-binding device",
       "A 1D chain (hopping t = 1) joins two ideal leads. Pick a device and its parameters: the Green's-function solver computes T(E) exactly, and the current at bias V from the Landauer formula.");
