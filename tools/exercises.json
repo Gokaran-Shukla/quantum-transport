@@ -566,6 +566,20 @@
    "solution": "import numpy as np\n\ndef vib_thermo(freqs_cm, T):\n    e = np.asarray(freqs_cm, dtype=float) * 4.556335e-6      # hbar*omega in Hartree\n    kB = 3.166812e-6\n    x = e / (kB * T)\n    zpe = 0.5 * e.sum()\n    Evib = zpe + np.sum(e / np.expm1(x))\n    Svib = kB * np.sum(x / np.expm1(x) - np.log(-np.expm1(-x)))\n    return zpe, Evib, Svib",
    "starter": "import numpy as np\n\ndef vib_thermo(freqs_cm, T):\n    return 0.0, 0.0, 0.0",
    "tests": "import numpy as np\nzpe, E, S = vib_thermo([4401.2], 298.15)                       # H2 (experimental harmonic frequency)\ncheck(abs(zpe * 627.509 - 6.29) < 0.01, f\"ZPE of H2 = {zpe * 627.509:.2f} kcal/mol\")\ncheck(abs(E - zpe) < 1e-9 and S < 1e-10, \"a stiff mode is frozen at room temperature: no thermal energy or entropy\")\nz, E, S = vib_thermo([50.0], 1000.0)\nkB = 3.166812e-6\ncheck(abs(E - kB * 1000.0) / (kB * 1000) < 0.01, \"a soft mode at high T: total vibrational energy (zero point + thermal) approaches the classical k_B T\")"
+  },
+  {
+   "id": "46-molecular-properties-ex1",
+   "title": "Finite-field derivatives",
+   "solution": "def ff_props(E, h):\n    Ep, E0, Em = E(h), E(0.0), E(-h)\n    return -(Ep - Em) / (2 * h), -(Ep - 2 * E0 + Em) / h ** 2",
+   "starter": "def ff_props(E, h):\n    return 0.0, 0.0",
+   "tests": "import numpy as np\nE = lambda F: -1 - 0.3 * F - 0.5 * 4 * F ** 2 - 50 / 6 * F ** 3 - 2000 / 24 * F ** 4\nmu, a = ff_props(E, 1e-3)\ncheck(abs(mu - 0.3) < 1e-4 and abs(a - 4) < 1e-3, f\"small step: mu = {mu:.5f}, alpha = {a:.5f}\")\nmu2, a2 = ff_props(E, 0.05)\ncheck(abs(a2 - 4) > 0.3, f\"large step: alpha = {a2:.3f} is contaminated by the fourth-order term (gamma h^2 / 12)\")\nmu3, a3 = ff_props(lambda F: E(F) + 1e-12 * np.cos(1e7 * F), 1e-6)\ncheck(abs(a3 - 4) > 1e-3, \"tiny step: noise in the energy (1e-12 Ha) is amplified by 1/h^2\")"
+  },
+  {
+   "id": "46-molecular-properties-ex2",
+   "title": "CPHF polarisability",
+   "solution": "import numpy as np\n\ndef cphf_alpha(eps, g, nocc, mu_mo):\n    n = len(eps); P = [(i, a) for i in range(nocc) for a in range(nocc, n)]\n    A = np.diag([eps[a] - eps[i] for i, a in P]) + np.array([[2 * g[i, a, j, b] - g[i, j, a, b] for j, b in P] for i, a in P])\n    B = np.array([[2 * g[i, a, j, b] - g[i, b, j, a] for j, b in P] for i, a in P])\n    mu = np.array([mu_mo[i, a] for i, a in P])\n    return 4 * mu @ np.linalg.solve(A + B, mu)",
+   "starter": "import numpy as np\n\ndef cphf_alpha(eps, g, nocc, mu_mo):\n    return 0.0",
+   "tests": "import numpy as np\nimport qt\nX = np.c_[np.arange(4) * 1.8 - 2.7, np.zeros(4), np.zeros(4)]\nm = qt.sto3g_molecule(X, [1] * 4); dx = m[\"dip\"][0]\nr = qt.rhf(m[\"S\"], m[\"H\"], m[\"eri\"], 4); C = r[\"C\"]\na = cphf_alpha(r[\"eps\"], qt.mo_eri(m[\"eri\"], C), 2, C.T @ dx @ C)\nE = lambda F: qt.rhf(m[\"S\"], m[\"H\"] + F * dx, m[\"eri\"], 4)[\"E_el\"]\nh = 1e-3\naff = -(E(h) - 2 * E(0) + E(-h)) / h ** 2\ncheck(abs(a - aff) < 1e-3, f\"CPHF {a:.4f} = finite-field RHF {aff:.4f} a.u.\")\ncheck(abs(cphf_alpha(r[\"eps\"], 0 * qt.mo_eri(m[\"eri\"], C), 2, C.T @ dx @ C) - 4 * sum((C.T @ dx @ C)[i, b] ** 2 / (r[\"eps\"][b] - r[\"eps\"][i]) for i in range(2) for b in range(2, 4))) < 1e-10, \"with the two-electron terms removed, CPHF reduces to the uncoupled sum\")"
   }
  ],
  "challenges": []
