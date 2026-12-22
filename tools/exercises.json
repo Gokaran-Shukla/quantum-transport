@@ -629,6 +629,20 @@
    "solution": "import numpy as np\n\ndef salcs(ops, chars, dim):\n    h = len(ops)\n    P = dim / h * sum(c * O for c, O in zip(chars, ops))   # projector onto the irrep's subspace\n    w, V = np.linalg.eigh((P + P.T) / 2)                    # a projector has eigenvalues 0 and 1\n    return V[:, w > 0.5]",
    "starter": "import numpy as np\n\ndef salcs(ops, chars, dim):\n    return np.zeros((ops[0].shape[0], 0))",
    "tests": "import numpy as np\ndef perm(p):\n    M = np.zeros((3, 3))\n    for i, j in enumerate(p):\n        M[j, i] = 1\n    return M\nops = [perm([0, 1, 2]), perm([1, 2, 0]), perm([2, 0, 1]), perm([0, 2, 1]), perm([2, 1, 0]), perm([1, 0, 2])]\nA1 = salcs(ops, [1, 1, 1, 1, 1, 1], 1)\nE = salcs(ops, [2, -1, -1, 0, 0, 0], 2)\nA2 = salcs(ops, [1, 1, 1, -1, -1, -1], 1)\ncheck(A1.shape[1] == 1 and np.allclose(abs(A1[:, 0]), 1 / np.sqrt(3)), \"A1 SALC = (s1 + s2 + s3)/sqrt(3)\")\ncheck(E.shape[1] == 2 and A2.shape[1] == 0, \"the E pair spans the remaining two dimensions; no A2 combination exists\")\nH = np.full((3, 3), -0.3) + np.eye(3) * 0.3                 # any symmetric H commuting with the operations\nB = np.hstack([A1, E])\nHb = B.T @ H @ B\ncheck(abs(Hb[0, 1]) < 1e-12 and abs(Hb[0, 2]) < 1e-12, \"the Hamiltonian has no matrix elements between A1 and E SALCs\")"
+  },
+  {
+   "id": "51-molecular-dynamics-nonadiabatic-ex1",
+   "title": "Velocity Verlet on a Morse oscillator",
+   "solution": "import numpy as np\n\ndef velocity_verlet(force, x0, v0, m, dt, n):\n    x = np.empty(n + 1); v = np.empty(n + 1)\n    x[0], v[0] = x0, v0\n    F = force(x0)\n    for i in range(n):\n        x[i + 1] = x[i] + v[i] * dt + 0.5 * F / m * dt ** 2\n        Fn = force(x[i + 1])\n        v[i + 1] = v[i] + 0.5 * (F + Fn) / m * dt\n        F = Fn\n    return x, v",
+   "starter": "import numpy as np\n\ndef velocity_verlet(force, x0, v0, m, dt, n):\n    return np.zeros(n + 1), np.zeros(n + 1)",
+   "tests": "import numpy as np\nD, a, re, mu = 0.1745, 1.0282, 1.4011, 918.6\nV = lambda r: D * (1 - np.exp(-a * (r - re))) ** 2\nF = lambda r: -2 * D * a * np.exp(-a * (r - re)) * (1 - np.exp(-a * (r - re)))\ndef drift(dt):\n    x, v = velocity_verlet(F, 1.9, 0.0, mu, dt, int(2000 / dt))\n    E = V(x) + 0.5 * mu * v ** 2\n    return np.max(abs(E - E[0]))\ne1, e2 = drift(10.0), drift(5.0)\ncheck(e1 < 1e-3, f\"energy conserved to {e1:.1e} Ha with dt = 10 a.u. (0.24 fs)\")\ncheck(3.0 < e1 / e2 < 5.0, f\"halving dt reduces the error by {e1 / e2:.2f} (second order)\")\nx, v = velocity_verlet(F, 1.9, 0.0, mu, 5.0, 300)\nxb, vb = velocity_verlet(F, x[-1], -v[-1], mu, 5.0, 300)\ncheck(abs(xb[-1] - 1.9) < 1e-8, \"time-reversible: running backwards returns to the start\")"
+  },
+  {
+   "id": "51-molecular-dynamics-nonadiabatic-ex2",
+   "title": "Landau\u2013Zener",
+   "solution": "import numpy as np\n\ndef landau_zener(V12, alpha, v):\n    return float(np.exp(-2 * np.pi * V12 ** 2 / (v * alpha)))\n\ndef lz_numerical(V12, alpha, v, T=4000.0, n=40000):\n    t = np.linspace(-T, T, n); dt = t[1] - t[0]\n    c = np.array([1.0, 0.0], complex)\n    for tt in t:\n        d = alpha * v * tt / 2\n        E = np.hypot(d, V12); nx, nz = V12 / E, d / E          # H = E (nx sigma_x + nz sigma_z)\n        cs, sn = np.cos(E * dt), np.sin(E * dt)\n        U = np.array([[cs - 1j * sn * nz, -1j * sn * nx], [-1j * sn * nx, cs + 1j * sn * nz]])\n        c = U @ c\n    return float(abs(c[0]) ** 2)",
+   "starter": "import numpy as np\n\ndef landau_zener(V12, alpha, v):\n    return 0.0\n\ndef lz_numerical(V12, alpha, v, T=4000.0, n=40000):\n    return 0.0",
+   "tests": "import numpy as np\nfor V in (0.001, 0.002, 0.004):\n    p, q = landau_zener(V, 0.01, 0.01), lz_numerical(V, 0.01, 0.01)\n    check(abs(p - q) < 0.02, f\"V12 = {V}: Landau-Zener {p:.3f} vs numerical {q:.3f}\")\ncheck(landau_zener(0.002, 0.01, 0.04) > landau_zener(0.002, 0.01, 0.01), \"faster passage: more diabatic (more hopping)\")\ncheck(landau_zener(1e-6, 0.01, 0.01) > 0.999, \"vanishing coupling: the system stays diabatic\")"
   }
  ],
  "challenges": []
