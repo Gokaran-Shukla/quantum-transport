@@ -584,6 +584,61 @@ def sto3g_hydrogens(coords, zeta=1.24):
     return S, T + V, eri, Enuc
 
 
+STO3G_ZETA = {1: 1.24, 2: 2.0925}
+
+
+def sto3g_molecule(coords, Z, zeta=None):
+    """STO-3G integrals for molecules made of H and He atoms (one 1s function per atom).
+
+    coords: (n, 3) array in bohr (or (n,) along x); Z: nuclear charges (1 or 2); zeta: optional Slater exponents.
+    Returns dict(S, H, eri, Enuc, dip) with dip = (x, y, z) dipole integrals <mu|r|nu> (origin at 0)."""
+    X = np.asarray(coords, dtype=float)
+    if X.ndim == 1:
+        X = np.c_[X, np.zeros(len(X)), np.zeros(len(X))]
+    Z = np.asarray(Z, dtype=float)
+    n = len(X)
+    zt = [STO3G_ZETA[int(z)] for z in Z] if zeta is None else list(zeta)
+    al = [_STO3G_A * zz ** 2 for zz in zt]
+    dc = [_STO3G_D * (2 * a / np.pi) ** 0.75 for a in al]
+    S = np.zeros((n, n)); T = np.zeros((n, n)); V = np.zeros((n, n)); D = np.zeros((3, n, n))
+    for i in range(n):
+        for j in range(n):
+            for p in range(3):
+                for q in range(3):
+                    a, b = al[i][p], al[j][q]; g = a + b
+                    ab2 = np.sum((X[i] - X[j]) ** 2); K = np.exp(-a * b / g * ab2)
+                    P = (a * X[i] + b * X[j]) / g; s = (np.pi / g) ** 1.5 * K; dd = dc[i][p] * dc[j][q]
+                    S[i, j] += dd * s
+                    D[:, i, j] += dd * s * P
+                    T[i, j] += dd * a * b / g * (3 - 2 * a * b / g * ab2) * s
+                    for C, zc in zip(X, Z):
+                        V[i, j] += dd * (-2 * np.pi / g * zc * K * _boys0(g * np.sum((P - C) ** 2)))
+    pairs = {}
+    for i in range(n):
+        for j in range(n):
+            lst = []
+            for p in range(3):
+                for q in range(3):
+                    a, b = al[i][p], al[j][q]; g = a + b
+                    lst.append((g, (a * X[i] + b * X[j]) / g, dc[i][p] * dc[j][q] * np.exp(-a * b / g * np.sum((X[i] - X[j]) ** 2))))
+            pairs[i, j] = lst
+    eri = np.zeros((n, n, n, n))
+    for i in range(n):
+        for j in range(i + 1):
+            for k in range(n):
+                for l in range(k + 1):
+                    if i * (i + 1) // 2 + j < k * (k + 1) // 2 + l:
+                        continue
+                    tot = 0.0
+                    for g1, P, c1 in pairs[i, j]:
+                        for g2, Q, c2 in pairs[k, l]:
+                            tot += c1 * c2 * 2 * np.pi ** 2.5 / (g1 * g2 * np.sqrt(g1 + g2)) * _boys0(g1 * g2 / (g1 + g2) * np.sum((P - Q) ** 2))
+                    for (p, q, r, s_) in ((i, j, k, l), (j, i, k, l), (i, j, l, k), (j, i, l, k), (k, l, i, j), (l, k, i, j), (k, l, j, i), (l, k, j, i)):
+                        eri[p, q, r, s_] = tot
+    Enuc = sum(Z[i] * Z[j] / np.linalg.norm(X[i] - X[j]) for i in range(n) for j in range(i))
+    return {"S": S, "H": T + V, "eri": eri, "Enuc": float(Enuc), "dip": D, "coords": X, "Z": Z}
+
+
 def fci(h, eri, n_up, n_dn, nroots=1):
     """Determinant full CI for a spin-free Hamiltonian H = sum h_pq E_pq + 1/2 sum (pq|rs) (E_pq E_rs - delta_qr E_ps).
 
