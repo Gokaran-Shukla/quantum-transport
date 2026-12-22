@@ -580,6 +580,13 @@
    "solution": "import numpy as np\n\ndef cphf_alpha(eps, g, nocc, mu_mo):\n    n = len(eps); P = [(i, a) for i in range(nocc) for a in range(nocc, n)]\n    A = np.diag([eps[a] - eps[i] for i, a in P]) + np.array([[2 * g[i, a, j, b] - g[i, j, a, b] for j, b in P] for i, a in P])\n    B = np.array([[2 * g[i, a, j, b] - g[i, b, j, a] for j, b in P] for i, a in P])\n    mu = np.array([mu_mo[i, a] for i, a in P])\n    return 4 * mu @ np.linalg.solve(A + B, mu)",
    "starter": "import numpy as np\n\ndef cphf_alpha(eps, g, nocc, mu_mo):\n    return 0.0",
    "tests": "import numpy as np\nimport qt\nX = np.c_[np.arange(4) * 1.8 - 2.7, np.zeros(4), np.zeros(4)]\nm = qt.sto3g_molecule(X, [1] * 4); dx = m[\"dip\"][0]\nr = qt.rhf(m[\"S\"], m[\"H\"], m[\"eri\"], 4); C = r[\"C\"]\na = cphf_alpha(r[\"eps\"], qt.mo_eri(m[\"eri\"], C), 2, C.T @ dx @ C)\nE = lambda F: qt.rhf(m[\"S\"], m[\"H\"] + F * dx, m[\"eri\"], 4)[\"E_el\"]\nh = 1e-3\naff = -(E(h) - 2 * E(0) + E(-h)) / h ** 2\ncheck(abs(a - aff) < 1e-3, f\"CPHF {a:.4f} = finite-field RHF {aff:.4f} a.u.\")\ncheck(abs(cphf_alpha(r[\"eps\"], 0 * qt.mo_eri(m[\"eri\"], C), 2, C.T @ dx @ C) - 4 * sum((C.T @ dx @ C)[i, b] ** 2 / (r[\"eps\"][b] - r[\"eps\"][i]) for i in range(2) for b in range(2, 4))) < 1e-10, \"with the two-electron terms removed, CPHF reduces to the uncoupled sum\")"
+  },
+  {
+   "id": "47-relativistic-quantum-chemistry-ex1",
+   "title": "Dirac energy levels and fine structure",
+   "solution": "import numpy as np\n\ndef dirac_level(n, kappa, Z, c=137.035999):\n    a = Z / c\n    gamma = np.sqrt(kappa ** 2 - a ** 2)\n    return c ** 2 * ((1 + a ** 2 / (n - abs(kappa) + gamma) ** 2) ** -0.5 - 1)",
+   "starter": "import numpy as np\n\ndef dirac_level(n, kappa, Z, c=137.035999):\n    return -Z ** 2 / (2 * n ** 2)",
+   "tests": "import numpy as np\ncheck(abs(dirac_level(1, -1, 1) - (-0.5000066566)) < 1e-9, \"hydrogen 1s: -0.5000067 Ha (slightly below -1/2)\")\nfs = (dirac_level(2, -2, 1) - dirac_level(2, 1, 1)) * 219474.63\ncheck(abs(fs - 0.3652) < 1e-3, f\"hydrogen 2p fine structure: {fs:.4f} cm^-1 (10.9 GHz)\")\ncheck(abs(dirac_level(2, -1, 1) - dirac_level(2, 1, 1)) < 1e-14, \"2s1/2 and 2p1/2 are degenerate in the Dirac equation (Lamb shift needs QED)\")\ngold = dirac_level(1, -1, 79) - (-79 ** 2 / 2)\ncheck(gold < -250, f\"Au 1s is stabilised by {-gold:.0f} Ha relative to the Schrodinger value\")"
   }
  ],
  "challenges": []
