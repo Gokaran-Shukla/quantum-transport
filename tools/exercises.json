@@ -587,6 +587,20 @@
    "solution": "import numpy as np\n\ndef dirac_level(n, kappa, Z, c=137.035999):\n    a = Z / c\n    gamma = np.sqrt(kappa ** 2 - a ** 2)\n    return c ** 2 * ((1 + a ** 2 / (n - abs(kappa) + gamma) ** 2) ** -0.5 - 1)",
    "starter": "import numpy as np\n\ndef dirac_level(n, kappa, Z, c=137.035999):\n    return -Z ** 2 / (2 * n ** 2)",
    "tests": "import numpy as np\ncheck(abs(dirac_level(1, -1, 1) - (-0.5000066566)) < 1e-9, \"hydrogen 1s: -0.5000067 Ha (slightly below -1/2)\")\nfs = (dirac_level(2, -2, 1) - dirac_level(2, 1, 1)) * 219474.63\ncheck(abs(fs - 0.3652) < 1e-3, f\"hydrogen 2p fine structure: {fs:.4f} cm^-1 (10.9 GHz)\")\ncheck(abs(dirac_level(2, -1, 1) - dirac_level(2, 1, 1)) < 1e-14, \"2s1/2 and 2p1/2 are degenerate in the Dirac equation (Lamb shift needs QED)\")\ngold = dirac_level(1, -1, 79) - (-79 ** 2 / 2)\ncheck(gold < -250, f\"Au 1s is stabilised by {-gold:.0f} Ha relative to the Schrodinger value\")"
+  },
+  {
+   "id": "48-solvation-embedding-ex1",
+   "title": "A conductor-like screening model",
+   "solution": "import numpy as np\n\ndef cosmo_sphere(Q, a, eps, N=400):\n    k = np.arange(N) + 0.5\n    th = np.arccos(1 - 2 * k / N); ph = np.pi * (1 + 5 ** 0.5) * k          # Fibonacci sphere\n    r = a * np.c_[np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)]\n    S = 4 * np.pi * a * a / N\n    D = np.linalg.norm(r[:, None] - r[None], axis=2); np.fill_diagonal(D, 1.0)\n    A = 1 / D; np.fill_diagonal(A, 1.07 * np.sqrt(4 * np.pi / S))           # self-interaction of a tessera\n    V = np.full(N, Q / a)\n    q = -(eps - 1) / eps * np.linalg.solve(A, V)\n    return 0.5 * q @ V, q.sum()",
+   "starter": "import numpy as np\n\ndef cosmo_sphere(Q, a, eps, N=400):\n    return 0.0, 0.0",
+   "tests": "import numpy as np\nfor eps in (2.0, 78.4):\n    E, qtot = cosmo_sphere(1.0, 3.0, eps)\n    born = -(1 - 1 / eps) / (2 * 3.0)\n    check(abs(E / born - 1) < 0.01, f\"eps = {eps}: COSMO {E:.4f} Ha vs Born {born:.4f} Ha\")\n    check(abs(qtot + (1 - 1 / eps)) < 0.02, f\"screening charge {qtot:.3f} = -(1 - 1/eps) Q (Gauss's law)\")\nE2, _ = cosmo_sphere(2.0, 3.0, 78.4)\ncheck(abs(E2 / cosmo_sphere(1.0, 3.0, 78.4)[0] - 4) < 1e-9, \"the solvation energy scales as Q^2\")"
+  },
+  {
+   "id": "48-solvation-embedding-ex2",
+   "title": "Bath orbitals from the Schmidt decomposition",
+   "solution": "import numpy as np\n\ndef bath_orbitals(P, nimp):\n    u, s, vt = np.linalg.svd(P[nimp:, :nimp], full_matrices=False)\n    return u, s",
+   "starter": "import numpy as np\n\ndef bath_orbitals(P, nimp):\n    return np.zeros((len(P) - nimp, nimp)), np.zeros(nimp)",
+   "tests": "import numpy as np\nL = 40\nh = -(np.eye(L, k=1) + np.eye(L, k=-1)); h[0, -1] = h[-1, 0] = 1.0       # antiperiodic ring\ne, C = np.linalg.eigh(h); P = C[:, :L // 2] @ C[:, :L // 2].T\nfor nimp in (1, 2, 3):\n    B, s = bath_orbitals(P, nimp)\n    check(B.shape == (L - nimp, nimp) and np.all(s > 1e-6), f\"nimp = {nimp}: {nimp} entangled bath orbitals\")\n    Bf = np.zeros((L, 2 * nimp)); Bf[:nimp, :nimp] = np.eye(nimp); Bf[nimp:, nimp:] = B\n    check(abs(np.trace(Bf.T @ P @ Bf) - nimp) < 1e-8, f\"impurity + bath hold exactly {nimp} electrons per spin\")"
   }
  ],
  "challenges": []
