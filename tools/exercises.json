@@ -601,6 +601,20 @@
    "solution": "import numpy as np\n\ndef bath_orbitals(P, nimp):\n    u, s, vt = np.linalg.svd(P[nimp:, :nimp], full_matrices=False)\n    return u, s",
    "starter": "import numpy as np\n\ndef bath_orbitals(P, nimp):\n    return np.zeros((len(P) - nimp, nimp)), np.zeros(nimp)",
    "tests": "import numpy as np\nL = 40\nh = -(np.eye(L, k=1) + np.eye(L, k=-1)); h[0, -1] = h[-1, 0] = 1.0       # antiperiodic ring\ne, C = np.linalg.eigh(h); P = C[:, :L // 2] @ C[:, :L // 2].T\nfor nimp in (1, 2, 3):\n    B, s = bath_orbitals(P, nimp)\n    check(B.shape == (L - nimp, nimp) and np.all(s > 1e-6), f\"nimp = {nimp}: {nimp} entangled bath orbitals\")\n    Bf = np.zeros((L, 2 * nimp)); Bf[:nimp, :nimp] = np.eye(nimp); Bf[nimp:, nimp:] = B\n    check(abs(np.trace(Bf.T @ P @ Bf) - nimp) < 1e-8, f\"impurity + bath hold exactly {nimp} electrons per spin\")"
+  },
+  {
+   "id": "49-semiempirical-tight-binding-ex1",
+   "title": "H\u00fcckel aromaticity",
+   "solution": "import numpy as np\n\ndef annulene(N, beta=-1.0):\n    H = np.zeros((N, N))\n    for i in range(N):\n        H[i, (i + 1) % N] = H[(i + 1) % N, i] = beta\n    return np.linalg.eigvalsh(H)\n\ndef pi_energy(levels, nel):\n    occ = np.zeros(len(levels)); occ[:nel // 2] = 2\n    if nel % 2:\n        occ[nel // 2] = 1\n    return float(np.sum(occ * np.sort(levels)))\n\ndef resonance_energy(N):\n    chain = np.zeros((N, N))\n    for i in range(N - 1):\n        chain[i, i + 1] = chain[i + 1, i] = -1.0\n    return pi_energy(annulene(N), N) - pi_energy(np.linalg.eigvalsh(chain), N)",
+   "starter": "import numpy as np\n\ndef annulene(N, beta=-1.0):\n    return np.zeros(N)\n\ndef resonance_energy(N):\n    return 0.0",
+   "tests": "import numpy as np\ne6 = annulene(6)\ncheck(np.allclose(e6, [-2, -1, -1, 1, 1, 2]), \"benzene levels alpha +- 2 beta, alpha +- beta (doubly degenerate)\")\ncheck(e6[3] - e6[2] > 1.9, \"benzene: a large HOMO-LUMO gap (2|beta|)\")\ne4 = annulene(4)\ncheck(abs(e4[2] - e4[1]) < 1e-12, \"cyclobutadiene: degenerate half-filled HOMO, zero gap (antiaromatic in H\u00fcckel theory)\")\ncheck(resonance_energy(6) < -0.9 and resonance_energy(4) > -0.01, f\"ring closure stabilises benzene by {-resonance_energy(6):.3f} |beta| and not cyclobutadiene ({resonance_energy(4):.3f})\")"
+  },
+  {
+   "id": "49-semiempirical-tight-binding-ex2",
+   "title": "Self-consistent charges in a heteronuclear dimer",
+   "solution": "import numpy as np\n\ndef scc_dimer(U, tol=1e-12):\n    eA, eB, t = -0.5, 0.5, -1.0\n    def response(dq):                                   # charge A gains when its level sits at eA + U dq\n        H = np.array([[eA + U * dq, t], [t, eB - U * dq]])\n        w, V = np.linalg.eigh(H)\n        return 2 * V[0, 0] ** 2 - 1                     # two electrons in the bonding orbital\n    lo, hi = -1.0, 1.0                                  # response(dq) - dq decreases monotonically: bisect\n    while hi - lo > tol:\n        mid = 0.5 * (lo + hi)\n        if response(mid) - mid > 0:\n            lo = mid\n        else:\n            hi = mid\n    return 0.5 * (lo + hi)",
+   "starter": "import numpy as np\n\ndef scc_dimer(U, tol=1e-12):\n    return 0.0",
+   "tests": "import numpy as np\nd0 = scc_dimer(0.0)\ncheck(abs(d0 - 1 / np.sqrt(1 + 4)) < 1e-9, f\"U = 0: tight-binding charge transfer {d0:.4f} = (eB - eA) / sqrt((eB - eA)^2 + 4 t^2)\")\nfor U in (2.0, 10.0):\n    d = scc_dimer(U)\n    eff = 1.0 - 2 * U * d                                # effective splitting: A's level rises, B's falls\n    check(abs(d - eff / np.sqrt(eff ** 2 + 4)) < 1e-8, f\"U = {U}: self-consistent with the screened splitting (dq = {d:.4f})\")\ncheck(scc_dimer(10.0) < scc_dimer(2.0) < d0, \"the charging energy suppresses charge transfer\")"
   }
  ],
  "challenges": []
