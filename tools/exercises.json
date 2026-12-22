@@ -615,6 +615,20 @@
    "solution": "import numpy as np\n\ndef scc_dimer(U, tol=1e-12):\n    eA, eB, t = -0.5, 0.5, -1.0\n    def response(dq):                                   # charge A gains when its level sits at eA + U dq\n        H = np.array([[eA + U * dq, t], [t, eB - U * dq]])\n        w, V = np.linalg.eigh(H)\n        return 2 * V[0, 0] ** 2 - 1                     # two electrons in the bonding orbital\n    lo, hi = -1.0, 1.0                                  # response(dq) - dq decreases monotonically: bisect\n    while hi - lo > tol:\n        mid = 0.5 * (lo + hi)\n        if response(mid) - mid > 0:\n            lo = mid\n        else:\n            hi = mid\n    return 0.5 * (lo + hi)",
    "starter": "import numpy as np\n\ndef scc_dimer(U, tol=1e-12):\n    return 0.0",
    "tests": "import numpy as np\nd0 = scc_dimer(0.0)\ncheck(abs(d0 - 1 / np.sqrt(1 + 4)) < 1e-9, f\"U = 0: tight-binding charge transfer {d0:.4f} = (eB - eA) / sqrt((eB - eA)^2 + 4 t^2)\")\nfor U in (2.0, 10.0):\n    d = scc_dimer(U)\n    eff = 1.0 - 2 * U * d                                # effective splitting: A's level rises, B's falls\n    check(abs(d - eff / np.sqrt(eff ** 2 + 4)) < 1e-8, f\"U = {U}: self-consistent with the screened splitting (dq = {d:.4f})\")\ncheck(scc_dimer(10.0) < scc_dimer(2.0) < d0, \"the charging energy suppresses charge transfer\")"
+  },
+  {
+   "id": "50-symmetry-point-groups-ex1",
+   "title": "The reduction formula",
+   "solution": "def reduce_rep(chi, table, sizes):\n    h = sum(sizes)                                       # group order\n    out = {}\n    for irrep, chars in table.items():\n        n = sum(g * c * x for g, c, x in zip(sizes, chars, chi)) / h\n        if abs(n - round(n)) > 1e-9:\n            raise ValueError(\"not a representation of this group\")\n        out[irrep] = int(round(n))\n    return out",
+   "starter": "def reduce_rep(chi, table, sizes):\n    return {}",
+   "tests": "C3v = {\"A1\": [1, 1, 1], \"A2\": [1, 1, -1], \"E\": [2, -1, 0]}\nr = reduce_rep([3, 0, 1], C3v, [1, 2, 3])\ncheck(r == {\"A1\": 1, \"A2\": 0, \"E\": 1}, f\"NH3 hydrogens: {r} = A1 + E\")\nTd = {\"A1\": [1, 1, 1, 1, 1], \"A2\": [1, 1, 1, -1, -1], \"E\": [2, -1, 2, 0, 0], \"T1\": [3, 0, -1, 1, -1], \"T2\": [3, 0, -1, -1, 1]}\nr = reduce_rep([4, 1, 0, 0, 2], Td, [1, 8, 3, 6, 6])            # classes E, 8C3, 3C2, 6S4, 6sigma_d\ncheck(r[\"A1\"] == 1 and r[\"T2\"] == 1 and sum(r.values()) == 2, f\"CH4 bonds: {r} = A1 + T2 (one s-like and three p-like combinations)\")\ntry:\n    reduce_rep([2, 0, 1], C3v, [1, 2, 3]); bad = False\nexcept ValueError:\n    bad = True\ncheck(bad, \"characters that are not a representation are rejected\")"
+  },
+  {
+   "id": "50-symmetry-point-groups-ex2",
+   "title": "Projection operators",
+   "solution": "import numpy as np\n\ndef salcs(ops, chars, dim):\n    h = len(ops)\n    P = dim / h * sum(c * O for c, O in zip(chars, ops))   # projector onto the irrep's subspace\n    w, V = np.linalg.eigh((P + P.T) / 2)                    # a projector has eigenvalues 0 and 1\n    return V[:, w > 0.5]",
+   "starter": "import numpy as np\n\ndef salcs(ops, chars, dim):\n    return np.zeros((ops[0].shape[0], 0))",
+   "tests": "import numpy as np\ndef perm(p):\n    M = np.zeros((3, 3))\n    for i, j in enumerate(p):\n        M[j, i] = 1\n    return M\nops = [perm([0, 1, 2]), perm([1, 2, 0]), perm([2, 0, 1]), perm([0, 2, 1]), perm([2, 1, 0]), perm([1, 0, 2])]\nA1 = salcs(ops, [1, 1, 1, 1, 1, 1], 1)\nE = salcs(ops, [2, -1, -1, 0, 0, 0], 2)\nA2 = salcs(ops, [1, 1, 1, -1, -1, -1], 1)\ncheck(A1.shape[1] == 1 and np.allclose(abs(A1[:, 0]), 1 / np.sqrt(3)), \"A1 SALC = (s1 + s2 + s3)/sqrt(3)\")\ncheck(E.shape[1] == 2 and A2.shape[1] == 0, \"the E pair spans the remaining two dimensions; no A2 combination exists\")\nH = np.full((3, 3), -0.3) + np.eye(3) * 0.3                 # any symmetric H commuting with the operations\nB = np.hstack([A1, E])\nHb = B.T @ H @ B\ncheck(abs(Hb[0, 1]) < 1e-12 and abs(Hb[0, 2]) < 1e-12, \"the Hamiltonian has no matrix elements between A1 and E SALCs\")"
   }
  ],
  "challenges": []
