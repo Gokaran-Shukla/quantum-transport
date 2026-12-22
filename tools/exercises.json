@@ -552,6 +552,20 @@
    "solution": "import numpy as np\n\ndef tdhf(A, B):\n    e, U = np.linalg.eigh(A - B)\n    R = U @ np.diag(np.sqrt(e)) @ U.T                     # (A - B)^(1/2)\n    w2 = np.linalg.eigvalsh(R @ (A + B) @ R)\n    return np.sign(w2) * np.sqrt(np.abs(w2))             # negative entries mark imaginary frequencies",
    "starter": "import numpy as np\n\ndef tdhf(A, B):\n    return np.linalg.eigvalsh(A)",
    "tests": "import numpy as np\nrng = np.random.default_rng(0)\nM = rng.standard_normal((5, 5)); A = M @ M.T + 5 * np.eye(5)\ncheck(np.allclose(tdhf(A, np.zeros((5, 5))), np.linalg.eigvalsh(A)), \"B = 0: TDHF reduces to the Tamm-Dancoff (CIS) eigenvalues\")\nB = 0.3 * (M + M.T) / 2\ncheck(np.all(tdhf(A, B) > 0), \"a weak B gives real frequencies\")\ncheck(tdhf(np.diag([1.0, 2.0]), np.diag([-1.5, 0.0]))[0] < 0, \"when A + B has a negative eigenvalue, omega^2 < 0: an instability\")"
+  },
+  {
+   "id": "45-potential-energy-surfaces-ex1",
+   "title": "Harmonic frequencies from a Hessian",
+   "solution": "import numpy as np\n\ndef frequencies(H, masses):\n    m = np.repeat(np.asarray(masses, dtype=float), 3)\n    w2 = np.linalg.eigvalsh(H / np.sqrt(np.outer(m, m)))\n    return np.sign(w2) * np.sqrt(np.abs(w2)) * 219474.63",
+   "starter": "import numpy as np\n\ndef frequencies(H, masses):\n    return np.zeros(len(H))",
+   "tests": "import numpy as np\nk, mH = 0.37, 1837.15\nu = np.array([1.0, 0, 0])                                # bond along x\nH = np.zeros((6, 6))\nblk = k * np.outer(u, u)                                 # only the stretch has curvature at r = r0\nH[:3, :3] = blk; H[3:, 3:] = blk; H[:3, 3:] = -blk; H[3:, :3] = -blk\nf = frequencies(H, [mH, mH])\ncheck(abs(f[-1] - np.sqrt(k / (mH / 2)) * 219474.63) < 1e-6, f\"stretch at {f[-1]:.1f} cm^-1 = sqrt(k / mu)\")\ncheck(np.allclose(f[:-1], 0, atol=1e-6), \"translations and rotations have zero frequency\")\ncheck(frequencies(-H, [mH, mH])[0] < 0, \"a negative curvature (saddle point) gives an imaginary frequency, returned as negative\")"
+  },
+  {
+   "id": "45-potential-energy-surfaces-ex2",
+   "title": "Vibrational thermochemistry",
+   "solution": "import numpy as np\n\ndef vib_thermo(freqs_cm, T):\n    e = np.asarray(freqs_cm, dtype=float) * 4.556335e-6      # hbar*omega in Hartree\n    kB = 3.166812e-6\n    x = e / (kB * T)\n    zpe = 0.5 * e.sum()\n    Evib = zpe + np.sum(e / np.expm1(x))\n    Svib = kB * np.sum(x / np.expm1(x) - np.log(-np.expm1(-x)))\n    return zpe, Evib, Svib",
+   "starter": "import numpy as np\n\ndef vib_thermo(freqs_cm, T):\n    return 0.0, 0.0, 0.0",
+   "tests": "import numpy as np\nzpe, E, S = vib_thermo([4401.2], 298.15)                       # H2 (experimental harmonic frequency)\ncheck(abs(zpe * 627.509 - 6.29) < 0.01, f\"ZPE of H2 = {zpe * 627.509:.2f} kcal/mol\")\ncheck(abs(E - zpe) < 1e-9 and S < 1e-10, \"a stiff mode is frozen at room temperature: no thermal energy or entropy\")\nz, E, S = vib_thermo([50.0], 1000.0)\nkB = 3.166812e-6\ncheck(abs(E - kB * 1000.0) / (kB * 1000) < 0.01, \"a soft mode at high T: total vibrational energy (zero point + thermal) approaches the classical k_B T\")"
   }
  ],
  "challenges": []
