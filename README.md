@@ -4,15 +4,15 @@
 
 **🌐 Website: <https://gokaran-shukla.github.io/quantum-transport/>**
 
-Scattering theory, Green's functions and Keldysh NEGF; density functional theory, Wannier functions and DFT+NEGF; GW, electron–phonon and time-dependent transport; quantum chemistry from Hartree–Fock to coupled cluster, CASSCF and DMRG; strongly correlated transport (Coulomb blockade, Kondo and NRG, DMFT, Gutzwiller and slave bosons, Luttinger liquids, tensor networks); and quantum Monte Carlo (VMC, DMC, DQMC, CT-QMC, diagrammatic and real-time QMC). Every module has full derivations, quizzes, Python exercises that run and are graded in the browser, interactive simulations, challenge questions, a fully solved project and a research-frontier section.
+Scattering theory, Green's functions and Keldysh NEGF; density functional theory, Wannier functions and DFT+NEGF; GW, electron–phonon and time-dependent transport; quantum chemistry from Hartree–Fock to coupled cluster, CASSCF and DMRG, with excited states, potential energy surfaces, response properties, relativistic methods, solvation and embedding, semi-empirical and tight-binding methods, symmetry, nonadiabatic dynamics and large-system techniques; strongly correlated transport (Coulomb blockade, Kondo and NRG, DMFT, Gutzwiller and slave bosons, Luttinger liquids, tensor networks); and quantum Monte Carlo (VMC, DMC, DQMC, CT-QMC, diagrammatic and real-time QMC). Every module has full derivations, quizzes, Python exercises that run and are graded in the browser, interactive simulations, challenge questions, a fully solved project and a research-frontier section.
 
 ## At a glance
 
-- **43 modules in 7 parts**, about 350 hours of study
-- **74 quizzes** (47 multiple-answer) and **77 auto-graded Python exercises**, each with a line-by-line solution
-- **43 projects** with complete, explained solutions, every number in the text produced by running the code
+- **52 modules in 8 parts**, about 410 hours of study
+- **83 quizzes** (56 multiple-answer) and **94 auto-graded Python exercises**, each with a line-by-line solution
+- **52 projects** with complete, explained solutions, every number in the text produced by running the code
 - **37 interactive simulations** (transmission, NEGF devices, Hofstadter butterfly, Coulomb diamonds, Kondo, Mott transition inputs, live Ising model, and more)
-- **About 6,000 typeset formulas**, a one-page cheat sheet, and a Transport Lab
+- **About 6,800 typeset formulas**, a one-page cheat sheet, and a Transport Lab
 - Python runs in the browser (Pyodide); the course library [`assets/qt.py`](assets/qt.py) also works on your own computer (NumPy only)
 
 ## Contents
@@ -81,15 +81,28 @@ Scattering theory, Green's functions and Keldysh NEGF; density functional theory
 42. Machine Learning for Electronic Structure and Quantum Transport
 43. Codes, Workflows and the Capstone: From an Atom to an I–V Curve
 
+### Part VIII · Advanced Quantum Chemistry
+
+44. Excited States: CIS, TDHF, EOM-CC, ADC and Conical Intersections
+45. Potential Energy Surfaces: Gradients, Geometry Optimisation, Frequencies, Transition States and Thermochemistry
+46. Molecular Properties and Response Theory
+47. Relativistic Quantum Chemistry: Dirac, X2C, Effective Core Potentials and Spin–Orbit Coupling
+48. Solvation, QM/MM and Quantum Embedding
+49. Semi-Empirical Methods and Tight-Binding DFT: Hückel, PPP, NDDO, DFTB and xTB
+50. Molecular Symmetry and Group Theory: Point Groups, Characters, Selection Rules
+51. Ab Initio and Nonadiabatic Molecular Dynamics: BOMD, Ehrenfest, Surface Hopping
+52. Quantum Chemistry for Large Systems: Density Fitting, Cholesky, Local Correlation, F12
+
 ## Study plans
 
 | Plan | Modules |
 |---|---|
-| Full course | 01–43 in order |
+| Full course | 01–52 in order |
 | Device modelling (DFT + NEGF) | 01–02, 04, 06, 08–10, 14, 16–22, 24, 43 |
 | Mesoscopic and topological physics | 01–08, 11–13, 35 |
 | Strongly correlated electrons | 03–05, 08–09, 16–17, 23, 30–37, 39–40 |
 | Electronic-structure methods | 03, 16–21, 23, 26–28, 37–39 |
+| Quantum chemistry | 03, 16–17, 26–29, 44–52 |
 
 ## Run it locally
 

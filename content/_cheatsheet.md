@@ -75,3 +75,15 @@ The key formulas of the course on one page, grouped by part. Numbers in brackets
 
 - **GP regression** [42]: $\mu = \mathbf k_*^T(K + \sigma_n^2)^{-1}\mathbf y$, $\sigma^2 = k_{**} - \mathbf k_*^T(K + \sigma_n^2)^{-1}\mathbf k_*$; expected improvement $(\mu - f^*)\Phi(z) + \sigma\phi(z)$.
 - **Workflow** [43]: converge the reported quantity; record provenance; symmetric bias puts a resonance at $\varepsilon$ in the window at $V = 2\varepsilon$.
+
+## Part VIII · Advanced quantum chemistry
+
+- **Excited states** [44]: CIS singlet $A = \Delta\varepsilon + 2(ia|jb) - (ij|ab)$, triplet $\Delta\varepsilon - (ij|ab)$; TDHF $(A - B)^{1/2}(A + B)(A - B)^{1/2}Z = \omega^2Z$; $f = \frac23\omega|\langle0|\mathbf r|n\rangle|^2$, $\sum f = N$.
+- **PES** [45]: Hessian $\to$ mass-weighted $\omega$ (1 a.u. = 219474.63 cm⁻¹); ZPE $= \frac12\sum\hbar\omega$; TS has one imaginary mode; Eyring $k = \frac{k_BT}{h}e^{-\Delta G^\ddagger/k_BT}$; Wigner $\kappa = 1 + \frac1{24}(\hbar|\omega^\ddagger|/k_BT)^2$.
+- **Properties** [46]: $\mu = -\partial E/\partial F$, $\alpha = -\partial^2E/\partial F^2$; CPHF $\alpha = 4\mu^T(A + B)^{-1}\mu$; $\alpha(\omega) = \sum_n\frac{f_n}{\omega_n^2 - \omega^2}$; charged-molecule dipole depends on origin.
+- **Relativity** [47]: Dirac $E_{n\kappa} = c^2[1 + (\frac{Z\alpha}{n - |\kappa| + \sqrt{\kappa^2 - Z^2\alpha^2}})^2]^{-1/2}$; mass-velocity + Darwin + SO $\propto Z^4\alpha^2/n^3$; X2C one-step decoupling; $s$, $p_{1/2}$ contract, $d$, $f$ expand.
+- **Solvation and embedding** [48]: Born $\Delta G = -\frac{Q^2}{2a}(1 - \frac1\varepsilon)$; COSMO $q = -f A^{-1}V$, $f = \frac{\varepsilon - 1}{\varepsilon}$; DMET bath from SVD of $P_{env,imp}$ (at most $n_{imp}$ bath orbitals).
+- **Semi-empirical** [49]: Hückel ring $\varepsilon_k = \alpha + 2\beta\cos\frac{2\pi k}{N}$, $4n + 2$ aromatic; Ohno $\gamma = U/\sqrt{1 + (UR/14.397)^2}$; SCC $H_{ii} = \varepsilon_i + U\Delta q_i$.
+- **Symmetry** [50]: $n_i = \frac1h\sum_cg_c\chi^{(i)}(c)^*\chi(c)$; $\hat P^{(i)} = \frac{d_i}{h}\sum_R\chi^{(i)}(R)^*\hat R$; allowed if $\Gamma_a\otimes\Gamma_O\otimes\Gamma_b\ni A_1$.
+- **Dynamics** [51]: velocity Verlet (symplectic, error $\propto\Delta t^2$); $d_{kl} = \frac{\langle k|\nabla H|l\rangle}{E_l - E_k}$; Landau–Zener $P = e^{-2\pi V_{12}^2/\hbar v\alpha}$; FSSH $g_{k\to l} = \max(0, -2\Delta t\,\mathrm{Re}(c_k^*c_l\dot R d_{kl})/|c_k|^2)$.
+- **Large systems** [52]: Cholesky $V\approx L^TL$, error $\le\tau$; DF $(\mu\nu|\lambda\sigma)\approx\sum_PB^P_{\mu\nu}B^P_{\lambda\sigma}$; Boys $\max\sum_i|\langle i|\mathbf r|i\rangle|^2$; pairs $\propto R^{-6}$; CBS $E_X = E_{CBS} + AX^{-3}$.
