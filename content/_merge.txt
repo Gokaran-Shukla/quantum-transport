@@ -1,0 +1,699 @@
+@ 01
+plain: A wire on your desk resists because electrons bump into things. Make it short enough and they fly through without a collision. Then resistance follows a new rule: conductance is the chance of getting through.
+can: compare the lengths that decide which physics applies
+can: state and use the Landauer formula
+can: explain why a perfect wire still has a resistance
+words: Drude model, mean free path, transmission, conductance quantum, reservoir, Landauer formula
+second: 1.5
+all: Each perfect channel conducts 2e²/h, and the resistance sits at the contacts.
+datta | explains the contact resistance better than anyone.
+datta2 | starts from a single level and needs no wires at all.
+nazarov | orders the whole field by length and energy scales.
+diventra | lists the assumptions behind the formula one by one.
+ihn | shows the measured steps of a point contact.
+differ: *Di Ventra* asks where the heat goes and whether a steady state exists. *Datta* takes both for granted and gets on with devices. Read the second first.
+@ 02
+plain: An electron is a wave. At a barrier part of it goes through and part comes back. Two barriers together can be transparent at certain energies, like a room with an echo.
+can: compute the transmission of any one-dimensional potential
+can: combine two obstacles
+can: explain resonant tunnelling
+words: transmission, tunnelling, transfer matrix, scattering matrix, resonant tunnelling, WKB approximation
+second: 2.6
+all: Current is conserved: transmission and reflection add up to one.
+datta | treats double barriers and the analogy with optics.
+nazarov | builds everything from scattering matrices.
+diventra | relates the current to the wavefunction with care.
+ferry | compares with real resonant diodes.
+ihn | shows the experiments.
+differ: Transfer matrices are easy to multiply but explode for thick barriers. Scattering matrices are stable. The books mention it briefly; your computer will remind you.
+@ 03
+plain: Writing a wavefunction for many electrons is hopeless. Instead, count how many sit in each state, and use operators that add or remove one. All the models of this course are written that way.
+can: use creation and annihilation operators
+can: build a small many-electron matrix
+can: apply Wick's theorem
+words: second quantisation, Fock space, Slater determinant, Hamiltonian, Hubbard model, Wick's theorem
+second: 3.4
+all: The minus sign when two electrons are exchanged is all you must never forget.
+bruus | introduces the language and uses it at once for real problems.
+stefanucci | derives it with unusual care.
+helgaker | writes all of quantum chemistry with it.
+szabo | shows it as an easier way to work with determinants.
+differ: Chemists and physicists order the indices of the interaction differently. *Szabo and Ostlund* list both. Check which one a program uses.
+@ 04
+plain: In a crystal electrons hop from atom to atom. A few hopping numbers are enough to get the bands, and the bands tell you whether the crystal conducts.
+can: compute the bands of chains, graphene and ribbons
+can: find the number of channels from a band structure
+can: add a magnetic field
+words: tight-binding model, hopping, Bloch theorem, band structure, channel, group velocity
+second: 4.6
+all: Two atoms in a cell give two bands, and their arrangement decides about the gap.
+datta2 | goes from the hydrogen molecule to nanotubes with one method.
+vanderbilt | is careful about phases, which matters later.
+ferry | shows subbands in wires.
+martin | derives tight binding from the full theory.
+differ: Two conventions exist for the phase of a Bloch state, with and without the position inside the cell. Bands are the same; Berry phases aren't unless you take care. *Vanderbilt* explains it.
+@ 05
+plain: Push a system a little and it answers in proportion. How strongly, you can read from its own fluctuations at rest. The Kubo formula turns this into conductivities.
+can: derive the Kubo formula
+can: compute an optical and a Hall conductivity
+can: connect it with Landauer's picture
+words: linear response, Kubo formula, susceptibility, Berry curvature
+second: 5.4
+all: A response is a correlation function of the undisturbed system.
+bruus | gives the clearest derivation.
+diventra | compares it with the Boltzmann equation.
+datta | shows that it agrees with transmission.
+nazarov | explains when each picture is natural.
+mrc | uses it for interacting electrons.
+differ: *Kubo* starts from an infinite piece without contacts, *Landauer* from contacts. For the same sample they agree, if the limits are taken in the right order.
+@ 06
+plain: Real wires have many channels. A matrix tells you how waves from each incoming channel leave through the others. Its transmission part gives the conductance.
+can: write and check a scattering matrix
+can: get it from a Green's function
+can: explain Fano line shapes
+words: scattering matrix, channel, transmission, Green's function, quantum interference
+second: 6.4
+all: The matrix is unitary, and that is the conservation of current.
+datta | is the standard reference for this module.
+nazarov | shows that a few transmission values say everything.
+bruus | links it to linear response.
+imry | gives the history and the arguments over the right formula.
+ferry | applies it to wires and constrictions.
+differ: There was a long debate over T against T/R. Both are right for different measurements: two contacts or four. *Datta* and *Imry* settle it.
+@ 07
+plain: Most measurements use four contacts or more. Each contact sends and receives electrons, and a voltmeter only listens. In strong fields electrons run along the edges, and the resistance becomes exactly quantised.
+can: solve the Büttiker equations
+can: explain the quantum Hall steps by edge states
+can: model lost coherence with a probe
+words: voltage probe, quantum Hall effect, Landau level, edge state, dephasing
+second: 7.4
+all: Edge channels going one way can't turn back, so nothing in the middle matters.
+datta | explains the quantum Hall effect with edge states.
+imry | adds the arguments about symmetry.
+ihn | shows clean experiments.
+nazarov | connects with other coherent effects.
+differ: Older texts explain the Hall effect by the bulk (Kubo), newer ones by edges. Module 13 shows that both are the same number.
+@ 08
+plain: A Green's function tells how a disturbance at one point is felt at another. With it you can replace an endless lead by a small correction, the self-energy.
+can: compute Green's functions of finite systems
+can: turn a lead into a self-energy
+can: read a density of states
+words: Green's function, Dyson equation, self-energy, density of states, broadening
+second: 8.5
+all: The imaginary part of the self-energy is the rate at which electrons leave.
+datta | makes the self-energy of a lead the central idea.
+datta2 | explains level broadening with one level and one contact.
+bruus | builds the many-body version.
+stefanucci | is rigorous about every definition.
+szabo | shows the same tool in chemistry.
+differ: *Datta* writes E + i0 and forgets about time; *Stefanucci and van Leeuwen* start with time. Learn the first for calculations, the second for understanding.
+@ 09
+plain: With a current flowing there is no equilibrium, and the usual theory fails. Keldysh's trick is to follow time forward and back again. The result is a working formula for the current, even with interactions.
+can: name the four Green's functions and what they mean
+can: use the Langreth rules
+can: derive the current formula
+words: nonequilibrium Green's functions, contour, Meir–Wingreen formula, self-energy
+second: 9.6, 9.7
+all: Two functions are enough: one for the states, one for how they are filled.
+haug | is the practical reference with all the rules.
+stefanucci | is the complete derivation.
+datta | reaches the same equations by counting electrons in and out.
+diventra | explains the physical assumptions.
+bruus | stays in equilibrium but prepares the ground.
+differ: *Datta* writes the equations as rate equations and needs three pages. *Stefanucci* needs three chapters and gets interactions right. Both are honest about it.
+@ 10
+plain: A transistor a few nanometres long is a quantum device. You put it on a grid, connect the leads, and let charge and voltage adjust until they agree.
+can: discretise a device
+can: compute it slice by slice
+can: iterate charge and potential to agreement
+words: nonequilibrium Green's functions, self-consistent field, density of states, channel
+second: 10.6
+all: The potential at the contacts must be flat, or the result is meaningless.
+datta2 | develops such a program from the first level to the full transistor.
+ferry | gives the device physics.
+datta | explains the equations behind.
+ihn | shows how gates shape the electrons.
+differ: Engineers want the current at a few voltages, physicists the transmission at every energy. The same program gives both, but only the first needs full self-consistency.
+@ 11
+plain: Current isn't smooth: it comes in electrons. Its fluctuations tell you how they pass, one by one, in pairs, or keeping their distance.
+can: distinguish thermal from shot noise
+can: compute a Fano factor
+can: read the charge of the carriers from noise
+words: noise, shot noise, Fano factor, transmission
+second: 11.4
+all: A perfect channel has no shot noise, because the exclusion principle orders the electrons.
+nazarov | develops counting statistics from one formula.
+diventra | derives the noise carefully.
+imry | explains the physics briefly.
+cuevas | shows noise in single-atom contacts.
+differ: The noise power is defined with or without a factor of two for negative frequencies. S = 2eI and S = eI are the same statement.
+@ 12
+plain: Electrons that keep their phase interfere with themselves. In a disordered wire this makes them return more often, gives each sample its own fingerprint, and can stop conduction completely.
+can: explain weak localisation
+can: estimate conductance fluctuations
+can: describe the scaling of localisation
+words: quantum interference, Aharonov–Bohm effect, weak localisation, universal conductance fluctuations, Anderson localisation
+second: 12.6
+all: Time-reversed paths always interfere constructively at the starting point.
+imry | is the best on the physical ideas.
+datta | computes localisation from scattering matrices.
+nazarov | treats all as one theory of random matrices.
+bruus | derives weak localisation with diagrams.
+ihn | shows rings and wires in the laboratory.
+differ: "Localised" and "diffusive" depend on the length of the sample. *Datta* shows the crossing in one picture.
+@ 13
+plain: Some insulators can't be turned into ordinary ones without closing the gap. A whole number says so, and it forces conducting states at the edge.
+can: compute Berry curvature and Chern numbers
+can: count edge states
+can: relate the number to the Hall conductance
+words: Berry phase, Berry curvature, Chern number, topological insulator, edge state, anomalous Hall effect, time-reversal symmetry
+second: 13.5
+all: The number belongs to the bulk; what you measure is at the edge.
+vanderbilt | is the main source, always with formulas you can program.
+imry | explains the older argument by flux.
+martin | includes topology in band theory.
+ihn | connects with quantum Hall experiments.
+differ: Some start with topology as mathematics, *Vanderbilt* with phases of wavefunctions. For calculations the second way is the useful one.
+@ 14
+plain: Electrons carry a spin. In magnets the two spin directions meet different resistance, and a spin current can turn a magnet. Hard disks and new memories work this way.
+can: explain giant and tunnelling magnetoresistance
+can: solve a spin-diffusion problem
+can: compute a torque
+words: two-current model, magnetoresistance, spin-transfer torque, spin Hall effect, spin–orbit coupling
+second: 14.7
+all: Treat spin up and down as two currents in parallel, as long as nothing flips them.
+nazarov | includes spin in the circuit theory of nanostructures.
+bruus | covers the mean-field theory of magnets.
+cuevas | shows magnetism in atomic contacts.
+vanderbilt | explains the orbital side.
+differ: These books say little about torques, which grew into a field later. The orbital torques in particular come from recent papers.
+@ 15
+plain: Heat and charge travel together. A temperature difference makes a voltage, and a voltage moves heat. The shape of the transmission near the Fermi level decides how well.
+can: compute thermopower and thermal conductance
+can: use the Mott formula
+can: say what a good thermoelectric needs
+words: Seebeck effect, thermal conductance, Onsager relations, Wiedemann–Franz law, phonon
+second: 15.5
+all: Conductance looks at the height of the transmission, thermopower at its slope.
+diventra | derives thermopower and discusses local temperature.
+nazarov | relates heat and charge.
+datta | gives the linear-response formulas.
+cuevas | shows the thermopower of molecules, which reveals the sign of the carriers.
+differ: Solid-state texts use the Boltzmann equation, mesoscopic ones transmission. For a long wire the two give the same coefficients.
+@ 16
+plain: Electrons repel each other, and that makes everything hard. The simplest useful picture lets each move in the average field of the others. The electron gas shows how good it is.
+can: write down the full Hamiltonian
+can: derive the Hartree–Fock energy
+can: estimate screening
+words: variational principle, Hartree–Fock, screening, Slater determinant
+second: 16.4
+all: Exchange is no force of its own; it follows from the exclusion principle.
+martin | is thorough on the electron gas and its role.
+szabo | derives Hartree–Fock slowly.
+bruus | treats the electron gas with many-body tools.
+mrc | explains what is still missing.
+differ: Chemists measure "correlation" from Hartree–Fock, physicists often mean everything beyond the average field. Check which.
+@ 17
+plain: The density alone decides everything about the ground state. That sounds too good, but it is a theorem. Kohn and Sham made it practical: solve simple one-electron equations that give the right density.
+can: state the theorems and their limits
+can: write a small Kohn–Sham program
+can: say what the eigenvalues mean
+words: density functional theory, Kohn–Sham equations, self-consistent field, exchange–correlation functional
+second: 17.4
+all: The theory is exact, the functional is approximate.
+martin | is the main source.
+jensen | explains it for chemists.
+mrc | discusses what lies beyond the density.
+diventra | asks what it can say about a current.
+differ: Kohn–Sham levels are used as energies of electrons everywhere, though the theory doesn't promise that. *Martin* says clearly for which level it is true.
+@ 18
+plain: All approximations of density functional theory sit in one term. Simple ones look at the density at a point, better ones at its slope, the best mix in exact exchange. Each has typical faults.
+can: choose a functional for a purpose
+can: predict its errors
+can: use DFT+U with care
+words: exchange–correlation functional, hybrid functional, density functional theory
+second: 18.7
+all: No functional is best for everything. Test on something known.
+martin | explains the construction.
+jensen | compares results for molecules in tables.
+mrc | shows how U connects with real many-body theory.
+cuevas | discusses what this means for currents.
+differ: Chemists judge by reaction energies, physicists by lattice constants and gaps. That's why their favourite functionals differ.
+@ 19
+plain: A computer needs orbitals written in known functions. Plane waves are tidy and systematic, atomic functions are compact. Inner electrons are replaced by a smooth potential.
+can: choose between plane waves and local functions
+can: explain pseudopotentials
+can: converge a calculation
+words: basis set, pseudopotential, Bloch theorem
+second: 19.4
+all: Converge each parameter by itself, for the quantity you want.
+martin | covers every basis in depth.
+datta2 | shows why local functions suit transport.
+jensen | treats the functions used for molecules.
+helgaker | explains how fast each basis converges.
+differ: For NEGF you need a local basis, since the device must be cut into pieces. Plane-wave results are carried over with Wannier functions (Module 21).
+@ 20
+plain: In practice you repeat a loop until the density stops changing. Metals make trouble, forces need care, and every number depends on settings you chose.
+can: mix densities so that the loop converges
+can: plot bands and density of states
+can: relax a structure
+words: self-consistent field, band structure, density of states, geometry optimisation
+second: 20.1
+all: A converged result is one that doesn't change when you improve the settings.
+martin | explains why simple mixing fails and what helps.
+jensen | gives practical advice on optimisation.
+vanderbilt | reviews the parts needed for topology.
+differ: Manuals tell you which keyword to set, books why. For this module you need both open.
+@ 21
+plain: Bands spread over the whole crystal. Turn them into orbitals that sit at atoms, and you get a small, exact tight-binding model. It is the bridge from first principles to transport.
+can: build and check Wannier functions
+can: explain the freedom of phases
+can: interpolate bands and Berry curvature
+words: Wannier function, disentanglement, Berry phase, tight-binding model
+second: 21.4
+all: Wannier functions aren't unique; choose the most compact ones.
+vanderbilt | wrote both the method and the best explanation.
+martin | connects them with polarisation.
+mrc | uses them to define local interactions.
+differ: Symmetric or maximally compact? The usual program finds the most compact ones, which may break the symmetry slightly. For symmetry-sensitive results use the symmetry-adapted version.
+@ 22
+plain: Now both worlds join: density functional theory for the atoms, nonequilibrium Green's functions for the current. The device sits between two semi-infinite crystals.
+can: set up a two-probe calculation
+can: read transmission and eigenchannels
+can: judge when the result can be trusted
+words: nonequilibrium Green's functions, density functional theory, contact, transmission
+second: 22.5
+all: Enough of the lead must be included for the potential to become bulk-like.
+cuevas | compares such calculations with measured molecules.
+diventra | explains the forces that a current exerts.
+datta2 | has the same loop with simple Hamiltonians.
+martin | gives the DFT side.
+differ: Agreement for metal wires is excellent, for molecules often off by a factor of ten. The cause is the position of the levels, as Module 23 explains.
+@ 23
+plain: Adding an electron to a crystal costs more than the simple theory says, because the others react. The GW method includes this reaction and repairs gaps and levels.
+can: explain a quasiparticle
+can: say what G and W are
+can: correct a junction's level positions
+words: quasiparticle, GW approximation, screening, self-energy
+second: 23.4
+all: The gap error of density functional theory isn't a detail; it moves every tunnelling current.
+mrc | is the most complete account.
+bruus | derives the screened interaction.
+szabo | gives the simplest version for molecules.
+martin | explains the gap problem.
+cuevas | shows corrections for molecules on metals.
+differ: One step of GW depends on its starting point, full self-consistency is costly and not always better. *Interacting Electrons* explains why.
+@ 24
+plain: Atoms vibrate, and electrons are scattered by it. At room temperature this makes most of the resistance. In a molecule, single vibrations show up as small steps in the current.
+can: estimate a resistance from phonons
+can: solve a simple Boltzmann equation
+can: read an inelastic spectrum
+words: phonon, electron–phonon coupling, Boltzmann equation, self-energy, polaron
+second: 24.2
+all: Below the vibration energy, electrons can't lose energy to it.
+bruus | derives the coupling and its effects.
+diventra | treats heating and forces under current.
+haug | develops the scattering theory out of equilibrium.
+cuevas | shows vibrational spectra of single molecules.
+datta2 | includes such scattering in device models.
+differ: In bulk, phonons raise the resistance. In a molecule they may raise or lower the current, depending on the transmission.
+@ 25
+plain: Light, pulses and switches need time. The time-dependent theory follows the density as it moves, and gives colours of molecules and the current after a voltage is switched on.
+can: compute excitation energies
+can: propagate a density in time
+can: explain photon-assisted tunnelling
+words: density functional theory, linear response, adiabatic, contour
+second: 25.5
+all: The usual approximation has no memory, which causes its known failures.
+stefanucci | treats time-dependent currents from the ground up.
+diventra | proposes to watch a large capacitor discharge.
+haug | covers pulses and alternating fields.
+jensen | shows the chemist's use for spectra.
+vanderbilt | explains pumping by a slow cycle.
+differ: *Di Ventra* questions the picture of a steady state between reservoirs. The two views agree when the contacts are large.
+@ 26
+plain: Molecules are treated with the same mean-field idea as solids, but with bell-shaped functions at the atoms. You write a working program for small molecules.
+can: derive the Roothaan equations
+can: choose a basis set
+can: recognise when spins must be treated separately
+words: Hartree–Fock, Gaussian basis, basis set, Slater determinant, self-consistent field
+second: 26.4
+all: The integrals are the work, the algebra is easy.
+szabo | is the main source; its little program has taught generations.
+helgaker | explains every step to the last detail.
+jensen | advises on basis sets.
+martin | shows the same ideas in solids.
+differ: *Szabo* writes the integrals by hand for s functions. *Helgaker* gives recursions for all. The first is for learning, the second for programming.
+@ 27
+plain: The average field misses that electrons avoid each other. Perturbation theory, mixing of configurations and coupled clusters add this. The last is the most reliable where it works.
+can: compute second-order energies
+can: explain size consistency
+can: judge when coupled cluster can be trusted
+words: configuration interaction, coupled cluster, Slater determinant
+second: 27.4
+all: A method that isn't size-consistent gets worse with every atom.
+szabo | explains why each method was invented.
+helgaker | is the reference for all of them.
+jensen | tells which to use for what.
+differ: Physicists sum diagrams, chemists count excitations. Coupled cluster is where they meet: it sums whole classes of diagrams.
+@ 28
+plain: When a bond breaks or a transition metal is involved, one configuration isn't enough. You choose the important orbitals and treat them exactly.
+can: recognise strong correlation in a molecule
+can: choose an active space
+can: explain what DMRG adds
+words: multireference method, configuration interaction, matrix product state
+second: 28.4
+all: The choice of orbitals decides the result.
+helgaker | explains the theory and its optimisation.
+jensen | gives practical warnings.
+mrc | shows the same problem in solids.
+becca | offers Monte Carlo as another way.
+differ: There is no black box here. The books agree that chemical insight is needed, and new selection methods try to replace it.
+@ 29
+plain: A single molecule between two metal tips is the smallest device. One level with a certain width and position explains most curves. Interference can switch the current off completely.
+can: fit a current–voltage curve
+can: predict destructive interference
+can: tell tunnelling from hopping
+words: broadening, quantum interference, thermopower, transmission, tunnelling
+second: 29.5
+all: Position and width of the nearest level decide nearly everything.
+cuevas | is the main source for experiment and theory.
+datta2 | explains the one-level model in its first chapter.
+diventra | discusses heating and forces.
+ferry | places it among other nanostructures.
+differ: Every molecule and contact is different, so experiments give histograms. Compare a calculation with the peak, not with one curve.
+@ 30
+plain: On a tiny island each electron counts. Adding one costs charging energy, so at low temperature the current is blocked, until a gate voltage opens it.
+can: read a stability diagram
+can: write rate equations for a dot
+can: explain cotunnelling
+words: Coulomb blockade, quantum dot, master equation, tunnelling
+second: 30.4
+all: The resistance to the island must be large and the temperature low.
+nazarov | gives the clearest theory.
+ihn | is the best on real quantum dots.
+bruus | calculates currents with master equations.
+ferry | covers single-electron devices.
+cuevas | shows the same in molecules.
+differ: The models take the charging energy as a constant. Real dots change as they fill. *Ihn* shows how far the simple picture reaches.
+@ 31
+plain: One magnetic impurity upsets all electrons around it. At low temperature they join to screen it, and a new resonance appears. In a quantum dot it opens the blocked current again.
+can: explain the Kondo temperature
+can: follow the scaling argument
+can: recognise Kondo in transport
+words: Kondo effect, Anderson model, numerical renormalisation group, quantum dot
+second: 31.4
+all: Perturbation theory fails, however weak the coupling.
+hewson | is the complete reference.
+bruus | derives scaling and currents briefly.
+nazarov | explains it for dots.
+mrc | places it as the heart of DMFT.
+ihn | shows measurements.
+differ: *Hewson* follows the history: scaling, renormalisation group, exact solution, Fermi liquid. For transport the last point of view is the shortest.
+@ 32
+plain: Replace a crystal by a single atom in a bath, and choose the bath so that the atom looks like all others. This simple idea describes how a metal turns into a Mott insulator.
+can: write the DMFT loop
+can: explain the three-peak spectrum
+can: say what is lost by the local approximation
+words: dynamical mean-field theory, Mott insulator, self-energy, analytic continuation, Hubbard model
+second: 32.5
+all: The self-energy is taken as local. In high dimensions that is exact.
+mrc | is the main source.
+hewson | explains the impurity inside.
+becca | treats the same models differently.
+martin | shows the density functional side.
+differ: The impurity can be solved in several ways, each with its own weakness. *Interacting Electrons* compares them.
+@ 33
+plain: In ordinary metals interacting electrons still behave like independent ones. In others they don't: the resistance rises in a straight line, or electrons flow like honey.
+can: state what a Fermi liquid predicts
+can: recognise a bad and a strange metal
+can: explain viscous electron flow
+words: Fermi liquid, quasiparticle, mean free path
+second: 33.3
+all: A resistance growing as T² is the sign of electrons scattering from each other.
+bruus | derives the lifetime of quasiparticles.
+diventra | writes hydrodynamics for the electron liquid.
+hewson | covers heavy fermions.
+mrc | discusses what survives of the simple picture.
+differ: The strange metal is an open problem. Books explain what fails; the answers are still debated in papers.
+@ 34
+plain: Strong repulsion makes electrons slow and heavy. Two simple methods show how: weigh down states with double occupation, or count with trick particles.
+can: compute a mass enhancement
+can: explain Hund's metals
+can: say what these methods can't do
+words: slave boson, Mott insulator, Hubbard model, quasiparticle
+second: 34.3
+all: The weight of the quasiparticle falls with repulsion and vanishes at the transition.
+hewson | uses slave bosons for impurities and lattices.
+mrc | compares with DMFT.
+becca | improves the wavefunctions with Monte Carlo.
+differ: These methods give the ground state and heavy bands, not the high-energy features. For those take DMFT (Module 32).
+@ 35
+plain: In one dimension electrons can't pass each other, so single particles lose their meaning. Only waves of density remain, and spin and charge travel at different speeds.
+can: explain bosonisation in words and formulas
+can: predict power laws in tunnelling
+can: say what one impurity does
+words: Luttinger liquid, bosonisation, tunnelling
+second: 35.4
+all: The conductance of a clean wire is still 2e²/h per channel, because the contacts decide it.
+giamarchi | is the main source.
+bruus | has the best short introduction.
+stefanucci | uses it as an exactly solvable case.
+ihn | shows measured wires.
+differ: The conventions for the interaction parameter differ between authors. Check what the value 1 means: usually free electrons.
+@ 36
+plain: The number of states grows without limit, but the states nature uses are special: neighbouring parts are only weakly entangled. Storing them as chains of small matrices makes one dimension easy.
+can: compute an entanglement entropy
+can: explain DMRG
+can: follow a current in time
+words: matrix product state, entanglement, Schmidt decomposition
+second: 36.3
+all: What you can store is limited by entanglement, not by size.
+giamarchi | gives the exact results to test against.
+becca | offers the competing method in higher dimensions.
+mrc | mentions them as solvers.
+differ: These methods came after most textbooks. The course relies on review papers here; the books give the physics to check.
+@ 37
+plain: Too many states to add up? Visit the important ones at random. That's Monte Carlo. The art is to know how large the error is.
+can: write a Metropolis program
+can: estimate honest error bars
+can: find a critical temperature
+words: diffusion Monte Carlo, susceptibility
+second: 37.5
+all: Successive samples are similar, so the naive error is too small.
+becca | starts from the first principles of random sampling.
+mrc | explains it for electrons.
+jensen | shows its use in simulations of liquids.
+differ: Statistics books worry about bias, physicists about slow relaxation. Near a phase transition the second is the greater danger.
+@ 38
+plain: Guess a wavefunction with adjustable parts and let random walkers judge it. A second method lets the walkers improve the guess by themselves.
+can: write a variational Monte Carlo program
+can: explain diffusion Monte Carlo
+can: say what "fixed node" means
+words: variational principle, diffusion Monte Carlo, sign problem
+second: 38.3
+all: The local energy is constant if the guess is exact, a perfect test.
+becca | is the main source for lattices.
+mrc | covers real materials.
+helgaker | gives the wavefunctions used as a start.
+differ: For solids and molecules the walkers move in space, for lattice models from site to site. The idea is the same.
+@ 39
+plain: Interacting electrons can be replaced by free ones in a random field, and the field is sampled. It works beautifully until signs begin to cancel.
+can: explain the decoupling of the interaction
+can: write a small determinant program
+can: say where the sign problem strikes
+words: sign problem, Hubbard model, Slater determinant
+second: 39.3
+all: With symmetry there is no sign problem; without it the cost grows exponentially.
+becca | explains the algorithm and its stable form.
+mrc | shows results for materials.
+differ: Some call the sign problem unsolvable in general, others keep finding special cases without it. Both are right.
+@ 40
+plain: Expand the partition function in all orders and let the computer add up the terms at random. This is the workhorse for impurities. To get real spectra you then need a risky final step.
+can: explain the hybridisation expansion
+can: judge a continued spectrum
+can: extract a conductivity
+words: analytic continuation, Anderson model, dynamical mean-field theory
+second: 40.4
+all: Imaginary-time data are smooth and hide details. Trust only features that survive different methods.
+mrc | describes these solvers and the last step.
+becca | gives the basis for sampling.
+hewson | provides known limits for tests.
+bruus | explains imaginary time.
+differ: No textbook covers continuous-time methods fully; use the review by Gull and coworkers. The books help with the physics of the impurity.
+@ 41
+plain: Feynman diagrams can be sampled like configurations. Then even an infinite system can be treated. In real time phases oscillate, and every method struggles.
+can: explain how diagrams are sampled
+can: say why real time is hard
+can: name ways round it
+words: sign problem, self-energy, contour
+second: 41.2
+all: The signs that make diagrams converge are the ones that make sampling hard.
+stefanucci | organises the diagrams out of equilibrium.
+bruus | teaches the diagrams themselves.
+mrc | puts the methods side by side.
+differ: This is young research. The books teach the language; the state of the art is in papers.
+@ 42
+plain: Learned models can replace the slowest parts: forces, Hamiltonians, whole transmission curves. The rule is to know when they're guessing.
+can: train a small surrogate with uncertainty
+can: explain learned Hamiltonians
+can: use Bayesian optimisation
+words: tight-binding model, density functional theory
+second: 42.4
+all: Build the symmetry in, and test on what the model hasn't seen.
+martin | explains what is being learned.
+becca | shows wavefunctions with many parameters, the forerunner of neural ones.
+jensen | covers statistics and models in chemistry.
+differ: None of these books is about machine learning. The separate courses on it and on learned potentials go deeper.
+@ 43
+plain: From a crystal structure to a current–voltage curve: which program for which step, which method for which question, and how to keep a record that others can repeat.
+can: plan a complete calculation
+can: choose a method for a question
+can: document every step
+words: density functional theory, Wannier function, nonequilibrium Green's functions
+second: 43.3
+all: The best method is the simplest that contains the physics you ask about.
+jensen | compares methods fairly.
+martin | explains what each code computes.
+cuevas | shows how theory meets data.
+nazarov | reminds you to estimate first.
+differ: Theorists compare methods, experimentalists want an answer with an error. Write for the second.
+@ 44
+plain: A molecule absorbs light and goes to an excited state. A few methods give its colour, from quick to very accurate, and each fails for certain states.
+can: compute simple excitations
+can: recognise charge-transfer states
+can: explain a conical intersection
+words: configuration interaction, coupled cluster, linear response
+second: 44.6
+all: Two electrons excited at once are the usual blind spot.
+helgaker | gives the correlated theory.
+jensen | compares methods and errors.
+szabo | explains the simplest mixture of states.
+mrc | shows the view for solids.
+differ: Chemists speak of states, solid-state physicists of excitons. Often it's the same thing in another size.
+@ 45
+plain: Where do the atoms sit, how do they vibrate, and how fast do they react? All follows from the energy as a function of their positions.
+can: optimise a structure
+can: compute vibrations and check a minimum
+can: estimate a reaction rate
+words: geometry optimisation, transition state, Born–Oppenheimer approximation, phonon
+second: 45.5
+all: A minimum has only real frequencies, a transition state exactly one imaginary one.
+jensen | is the most practical, with advice on every step.
+helgaker | explains accuracy of energies.
+szabo | gives forces in simple cases.
+differ: The approximation of ideal vibrations is worst for soft motions, which contribute most to entropy. *Jensen* lists remedies.
+@ 46
+plain: Dipoles, polarisabilities, spectra: almost every property of a molecule is a derivative of its energy.
+can: compute a property by finite fields
+can: explain coupled-perturbed equations
+can: say why magnetic properties are harder
+words: linear response, susceptibility, basis set
+second: 46.5
+all: Use analytic derivatives where possible, finite differences as a check.
+helgaker | gives the background.
+jensen | covers all common properties.
+vanderbilt | shows why polarisation in a crystal needs a different definition.
+differ: For a molecule the dipole is obvious. For a crystal it isn't, and *Vanderbilt* explains the surprising solution.
+@ 47
+plain: Near a heavy nucleus electrons move so fast that relativity matters. It makes gold yellow and gives the coupling of spin and motion that spintronics uses.
+can: estimate the size of the effects
+can: choose a relativistic method
+can: explain spin–orbit coupling
+words: relativistic effects, spin–orbit coupling, pseudopotential
+second: 47.3
+all: Inner s orbitals shrink, outer d and f orbitals spread.
+jensen | explains the hierarchy of methods.
+martin | covers it for solids.
+vanderbilt | uses spin–orbit coupling in topology.
+differ: Solid-state programs hide relativity in the pseudopotential. Chemists treat it more openly. Know which of its parts your calculation contains.
+@ 48
+plain: Most chemistry happens in liquids or in large surroundings. Treat the important part well and the rest cheaply.
+can: use a continuum solvent
+can: divide a system into two regions
+can: explain quantum embedding
+words: solvation, self-consistent field, dynamical mean-field theory
+second: 48.3
+all: The border between the regions is where errors hide.
+jensen | covers solvent models and mixed methods.
+mrc | explains embedding in solids.
+cuevas | shows how surroundings shift levels in a junction.
+differ: Chemists embed a molecule in point charges, physicists an atom in a bath. DMFT and QM/MM are cousins.
+@ 49
+plain: Neglect most integrals, fit the rest, and you can treat thousands of atoms. Such methods are quick and give good pictures, if you know their limits.
+can: write a Hückel and a PPP calculation
+can: explain tight-binding DFT
+can: judge when a fitted method can be used
+words: tight-binding model, hopping, basis set
+second: 49.3
+all: The parameters contain the physics, so don't leave the range they were fitted for.
+jensen | reviews them all.
+datta2 | uses such models for nanotubes.
+martin | derives tight binding from density functional theory.
+cuevas | applies them to large molecules in junctions.
+differ: Physicists fit bands, chemists fit energies and shapes. A good set for one can be poor for the other.
+@ 50
+plain: Symmetry tells you, before any calculation, which levels are equal, which transitions are forbidden, and how to cut a large matrix into small blocks.
+can: use a character table
+can: project functions onto a symmetry
+can: find selection rules
+words: point group, Bloch theorem
+second: 50.5
+all: Matrix elements between different symmetry types vanish.
+jensen | gives a practical short account.
+vanderbilt | uses symmetry to constrain currents.
+martin | applies it to crystals.
+szabo | uses it to simplify small examples.
+differ: A crystal adds translations and new groups. The method stays the same; the tables become longer.
+@ 51
+plain: Let the nuclei move by classical rules with quantum forces. When electronic states come close, the nuclei may jump from one to another.
+can: run a small molecular-dynamics program
+can: explain surface hopping
+can: say when the usual separation fails
+words: Born–Oppenheimer approximation, surface hopping, adiabatic
+second: 51.4
+all: Check energy conservation. Expect trouble where two surfaces meet.
+jensen | covers simulation methods.
+diventra | asks how a current heats and moves atoms.
+martin | explains dynamics with density functional forces.
+differ: Nuclei as points can't tunnel or have zero-point motion. The ML Potentials course shows how to add both.
+@ 52
+plain: Exact methods grow terribly with size. Tricks help: store less, use orbitals that stay local, and add the missing piece at short distance by formula.
+can: compress integrals
+can: explain local correlation
+can: extrapolate to a complete basis
+words: basis set, coupled cluster
+second: 52.5
+all: Distant electrons matter little; use that.
+helgaker | explains the slow convergence and its cure.
+jensen | reviews fast methods.
+mrc | uses similar ideas in solids.
+differ: *Helgaker, Jørgensen and Olsen* wrote before the local methods matured. Their analysis of why they should work still holds.
+@ 53
+plain: An electron can't enter a superconductor alone. It comes back as a hole, and a pair goes in. This doubles the conductance of a clean contact and, between two superconductors, lets a current flow without voltage.
+can: compute the conductance of a contact with a superconductor
+can: explain the supercurrent by bound states
+can: judge claims about Majorana states
+words: Andreev reflection, superconducting gap, Josephson effect, Majorana state, transmission
+second: 53.4
+all: Transmission still decides everything, but it enters squared.
+nazarov | derives Andreev reflection from scattering.
+bruus | gives the theory of superconductivity you need first.
+imry | explains superconductors in small devices.
+cuevas | reads the channels of single atoms from multiple reflections.
+datta | provides the Green's functions that are doubled here.
+differ: *Nazarov and Blanter* use scattering matrices, *Cuevas and Scheer* Green's functions. For a single contact the first is quicker, for lattices and leads the second.
+@ 54
+plain: Why do quantum effects vanish in everyday things? Because the surroundings learn about them. You calculate how quickly, and see why some qubits live long and how a well-timed pulse can help.
+can: tell what destroys coherence and what doesn't
+can: compute T1 and T2 from a noise spectrum
+can: explain a spin echo
+words: decoherence, qubit, quantum dot, voltage probe, density matrix
+second: 54.4
+all: Coherence is lost as soon as the environment could know the path.
+imry | gives the clearest account of what dephasing is.
+nazarov | covers qubits, relaxation and dissipation.
+ihn | shows spins in quantum dots.
+datta2 | adds dephasing to device models in a simple way.
+stefanucci | treats the coupling to baths exactly in simple models.
+differ: *Imry* thinks of electrons in rings and wires, *Nazarov and Blanter* of two-level systems. The formula behind both is the same average of a random phase.

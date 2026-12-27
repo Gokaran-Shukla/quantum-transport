@@ -657,6 +657,20 @@
    "solution": "import numpy as np\n\ndef boys_localize(C, dip, sweeps=100):\n    C = C.copy(); n = C.shape[1]\n    for _ in range(sweeps):\n        biggest = 0.0\n        for i in range(n):\n            for j in range(i + 1, n):\n                R = [C[:, [i, j]].T @ d @ C[:, [i, j]] for d in dip]\n                A = sum(r[0, 1] ** 2 - 0.25 * (r[0, 0] - r[1, 1]) ** 2 for r in R)\n                B = sum(r[0, 1] * (r[0, 0] - r[1, 1]) for r in R)\n                if abs(A) + abs(B) < 1e-14:\n                    continue\n                th = 0.25 * np.arctan2(B, -A)\n                biggest = max(biggest, abs(th))\n                c, s = np.cos(th), np.sin(th)\n                ci, cj = C[:, i].copy(), C[:, j].copy()\n                C[:, i] = c * ci + s * cj\n                C[:, j] = -s * ci + c * cj\n        if biggest < 1e-10:\n            break\n    return C",
    "starter": "import numpy as np\n\ndef boys_localize(C, dip, sweeps=100):\n    return C.copy()",
    "tests": "import numpy as np\nsites = np.array([0.0, 1.0, 10.0, 11.0, 20.0, 21.0])            # three well-separated dimers\nH = np.zeros((6, 6))\nfor a, b, t in ((0, 1, -1.0), (2, 3, -1.0), (4, 5, -1.0), (1, 2, -0.2), (3, 4, -0.2)):\n    H[a, b] = H[b, a] = t\nC = np.linalg.eigh(H)[1][:, :3]                                  # three delocalised bonding orbitals\nX = np.diag(sites)\nL = boys_localize(C, [X])\ncent = np.sort([L[:, i] @ X @ L[:, i] for i in range(3)])\ncheck(np.allclose(L.T @ L, np.eye(3)), \"localised orbitals stay orthonormal\")\ncheck(np.allclose(L @ L.T, C @ C.T), \"the occupied space (density matrix) is unchanged\")\ncheck(np.allclose(cent, [0.5, 10.5, 20.5], atol=0.05), f\"one orbital per bond, centred at {np.round(cent, 3)}\")\ncheck(sum((L[:, i] @ X @ L[:, i]) ** 2 for i in range(3)) > sum((C[:, i] @ X @ C[:, i]) ** 2 for i in range(3)), \"the Boys functional increased\")"
+  },
+  {
+   "id": "53-superconducting-junctions-ex1",
+   "title": "The BTK formula",
+   "solution": "import numpy as np\n\ndef btk(E, Delta, Z):\n    if E < Delta:\n        A = Delta ** 2 / (E ** 2 + (Delta ** 2 - E ** 2) * (1 + 2 * Z ** 2) ** 2)\n        B = 1 - A\n    else:\n        u2 = 0.5 * (1 + np.sqrt(E ** 2 - Delta ** 2) / E)\n        v2 = 1 - u2\n        g2 = (u2 + Z ** 2 * (u2 - v2)) ** 2\n        A, B = u2 * v2 / g2, (u2 - v2) ** 2 * Z ** 2 * (1 + Z ** 2) / g2\n    return (1 + A - B) * (1 + Z ** 2)",
+   "starter": "import numpy as np\n\ndef btk(E, Delta, Z):\n    return 1.0",
+   "tests": "check_close(btk(0.3, 1.0, 0.0), 2.0, \"transparent contact doubles the conductance\", tol=1e-12)\nT = 1 / (1 + 0.8 ** 2)\ncheck_close(btk(0.0, 1.0, 0.8), 2 * T / (2 - T) ** 2, \"agrees with Beenakker's formula\", tol=1e-12)\ncheck(btk(0.0, 1.0, 5.0) < 0.03 and btk(1.0, 1.0, 5.0) > 20, \"tunnel limit: a gap and a sharp peak at its edge\")\ncheck_close(btk(50.0, 1.0, 1.0), 1.0, \"normal far above the gap\", tol=2e-4)"
+  },
+  {
+   "id": "54-dephasing-qubits-ex1",
+   "title": "Rates from a spectrum",
+   "solution": "import numpy as np\n\ndef t1_t2(S, w0, theta):\n    g1 = 0.5 * np.sin(theta) ** 2 * S(w0)\n    gphi = 0.5 * np.cos(theta) ** 2 * S(0.0)\n    g2 = 0.5 * g1 + gphi\n    return (1 / g1 if g1 > 0 else np.inf), (1 / g2 if g2 > 0 else np.inf)",
+   "starter": "import numpy as np\n\ndef t1_t2(S, w0, theta):\n    return 1.0, 1.0",
+   "tests": "import numpy as np\nS = lambda w: 0.04 / (1 + (w / 2.0) ** 2)\nT1, T2 = t1_t2(S, 10.0, np.pi / 2)\ncheck_close(T2 / T1, 2.0, \"purely transverse noise: T2 = 2 T1\", tol=1e-9)\nT1, T2 = t1_t2(S, 10.0, 0.0)\ncheck(T1 > 1e20 or np.isinf(T1), \"purely longitudinal noise: no relaxation\")\ncheck_close(T2, 50.0, \"dephasing from S(0)\", tol=1e-9)\nT1, T2 = t1_t2(S, 10.0, 0.7)\ncheck(T2 <= 2 * T1, \"T2 never exceeds 2 T1\")"
   }
  ],
  "challenges": []

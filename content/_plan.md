@@ -1,6 +1,6 @@
 ## How this course is organised
 
-**52 modules in eight parts** take you from the probability current of a single electron to the methods used in current research on quantum transport in real materials. Every module has the same shape:
+**54 modules in nine parts** take you from the probability current of a single electron to the methods used in current research on quantum transport in real materials. Every module has the same shape:
 
 1. **Lessons** with the derivations written out in full, interactive simulations, and Python you can run in the page.
 2. **Quizzes** after each idea: single-answer and multiple-answer questions, each with an explanation.
@@ -19,6 +19,7 @@
 | VI · Quantum Monte Carlo | 37–41 | Write and analyse Monte Carlo simulations, run VMC and DMC, determinant and auxiliary-field QMC, continuous-time impurity solvers with analytic continuation, and real-time QMC for transport |
 | VII · Practice | 42–43 | Use machine learning for transport and electronic structure, and run a complete workflow from a crystal structure to an I–V curve |
 | VIII · Advanced quantum chemistry | 44–52 | Compute excited states, optimise geometries and transition states with frequencies and thermochemistry, evaluate response properties, include relativity, solvents and embedding, use semi-empirical and tight-binding methods, exploit symmetry, run ab initio and nonadiabatic dynamics, and scale correlated methods to large systems |
+| IX · Coherence and superconductivity | 53–54 | Compute transport with superconducting contacts, explain dephasing, and predict how long a qubit lives |
 
 ## Prerequisites
 

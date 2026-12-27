@@ -6,11 +6,36 @@
 
 Scattering theory, Green's functions and Keldysh NEGF; density functional theory, Wannier functions and DFT+NEGF; GW, electron–phonon and time-dependent transport; quantum chemistry from Hartree–Fock to coupled cluster, CASSCF and DMRG, with excited states, potential energy surfaces, response properties, relativistic methods, solvation and embedding, semi-empirical and tight-binding methods, symmetry, nonadiabatic dynamics and large-system techniques; strongly correlated transport (Coulomb blockade, Kondo and NRG, DMFT, Gutzwiller and slave bosons, Luttinger liquids, tensor networks); and quantum Monte Carlo (VMC, DMC, DQMC, CT-QMC, diagrammatic and real-time QMC). Every module has full derivations, quizzes, Python exercises that run and are graded in the browser, interactive simulations, challenge questions, a fully solved project and a research-frontier section.
 
+## Built on twenty books
+
+Every module ends with **Twenty books, one chapter**: what the books agree on about its topic, what each adds, and where they differ. The site's Book Map lists 89 chapters and links each to the sections that teach its main topics. The text, programs and exercises are original; nothing is copied from the books.
+
+1. *Electronic Transport in Mesoscopic Systems*, Supriyo Datta (1995)
+2. *Quantum Transport: Atom to Transistor*, Supriyo Datta (2005)
+3. *Quantum Transport: Introduction to Nanoscience*, Yuli V. Nazarov and Yaroslav M. Blanter (2009)
+4. *Electrical Transport in Nanoscale Systems*, Massimiliano Di Ventra (2008)
+5. *Quantum Kinetics in Transport and Optics of Semiconductors*, Hartmut Haug and Antti-Pekka Jauho (2nd ed., 2008)
+6. *Nonequilibrium Many-Body Theory of Quantum Systems*, Gianluca Stefanucci and Robert van Leeuwen (1st ed., 2013)
+7. *Many-Body Quantum Theory in Condensed Matter Physics*, Henrik Bruus and Karsten Flensberg (2004)
+8. *Introduction to Mesoscopic Physics*, Yoseph Imry (2nd ed., 2002)
+9. *Molecular Electronics: An Introduction to Theory and Experiment*, Juan Carlos Cuevas and Elke Scheer (2nd ed., 2017)
+10. *Transport in Nanostructures*, David K. Ferry, Stephen M. Goodnick and Jonathan Bird (2nd ed., 2009)
+11. *Semiconductor Nanostructures: Quantum States and Electronic Transport*, Thomas Ihn (2010)
+12. *Berry Phases in Electronic Structure Theory*, David Vanderbilt (2018)
+13. *Electronic Structure: Basic Theory and Practical Methods*, Richard M. Martin (2nd ed., 2020)
+14. *Interacting Electrons: Theory and Computational Approaches*, Richard M. Martin, Lucia Reining and David M. Ceperley (2016)
+15. *Modern Quantum Chemistry*, Attila Szabo and Neil S. Ostlund (revised ed., 1989)
+16. *Molecular Electronic-Structure Theory*, Trygve Helgaker, Poul Jørgensen and Jeppe Olsen (2000)
+17. *Introduction to Computational Chemistry*, Frank Jensen (3rd ed., 2017)
+18. *The Kondo Problem to Heavy Fermions*, Alexander C. Hewson (1993)
+19. *Quantum Physics in One Dimension*, Thierry Giamarchi (2003)
+20. *Quantum Monte Carlo Approaches for Correlated Systems*, Federico Becca and Sandro Sorella (2017)
+
 ## At a glance
 
-- **52 modules in 8 parts**, about 410 hours of study
+- **54 modules in 9 parts**, about 425 hours of study
 - **83 quizzes** (56 multiple-answer) and **94 auto-graded Python exercises**, each with a line-by-line solution
-- **52 projects** with complete, explained solutions, every number in the text produced by running the code
+- **54 projects** with complete, explained solutions, every number in the text produced by running the code
 - **37 interactive simulations** (transmission, NEGF devices, Hofstadter butterfly, Coulomb diamonds, Kondo, Mott transition inputs, live Ising model, and more)
 - **About 6,800 typeset formulas**, a one-page cheat sheet, and a Transport Lab
 - Python runs in the browser (Pyodide); the course library [`assets/qt.py`](assets/qt.py) also works on your own computer (NumPy only)
@@ -93,11 +118,16 @@ Scattering theory, Green's functions and Keldysh NEGF; density functional theory
 51. Ab Initio and Nonadiabatic Molecular Dynamics: BOMD, Ehrenfest, Surface Hopping
 52. Quantum Chemistry for Large Systems: Density Fitting, Cholesky, Local Correlation, F12
 
+### Part IX · Coherence and Superconductivity
+
+53. Superconducting Junctions: Andreev Reflection and the Josephson Effect
+54. Dephasing, Dissipation and Qubits
+
 ## Study plans
 
 | Plan | Modules |
 |---|---|
-| Full course | 01–52 in order |
+| Full course | 01–54 in order |
 | Device modelling (DFT + NEGF) | 01–02, 04, 06, 08–10, 14, 16–22, 24, 43 |
 | Mesoscopic and topological physics | 01–08, 11–13, 35 |
 | Strongly correlated electrons | 03–05, 08–09, 16–17, 23, 30–37, 39–40 |

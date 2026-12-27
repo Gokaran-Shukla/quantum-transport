@@ -1,0 +1,109 @@
+= datta | Datta 1995 | Electronic Transport in Mesoscopic Systems | Supriyo Datta | 1995 | the classic that made transmission and Green's functions plain
+1 | Preliminary concepts | 1.1 1.2 1.4
+2 | Conductance from transmission | 1.3 6.1 7.1 7.2
+3 | Transmission function, S-matrix and Green's functions | 6.2 6.3 8.1 8.3
+4 | Quantum Hall effect | 7.3
+5 | Localization and fluctuations | 12.2 12.3 12.4
+6 | Double-barrier tunneling | 2.5 6.5
+7 | Optical analogies | 2.4 6.4
+8 | Non-equilibrium Green's function formalism | 9.2 9.4 9.5
+= datta2 | Datta 2005 | Quantum Transport: Atom to Transistor | Supriyo Datta | 2005 | from one energy level to a working transistor model, with short programs
+1 | Prologue: an atomistic view of electrical resistance | 1.3 29.2
+2 | Schrödinger equation | 2.1 10.1
+3 | Self-consistent field | 10.4 16.2
+4 | Basis functions | 19.3 8.1
+5 | Bandstructure | 4.1 4.4
+6 | Subbands | 4.5 10.6
+7 | Capacitance | 10.4 30.1
+8 | Level broadening | 8.3 8.4
+9 | Coherent transport | 9.5 10.3 10.5
+10 | Non-coherent transport | 24.5 7.2 54.1
+11 | Atom to transistor | 10.5 10.6
+= nazarov | Nazarov & Blanter | Quantum Transport: Introduction to Nanoscience | Yuli V. Nazarov and Yaroslav M. Blanter | 2009 | the physicist's view: scattering, charging, randomness and coherence as one subject
+1 | Scattering | 2.4 6.2 11.2 53.1
+2 | Classical and semiclassical transport | 1.1 6.5 14.3
+3 | Coulomb blockade | 30.1 30.2 30.3
+4 | Randomness and interference | 12.1 12.2 12.3
+5 | Qubits and quantum dots | 30.2 54.3
+6 | Interaction, relaxation, and decoherence | 54.1 54.2 7.2
+= diventra | Di Ventra | Electrical Transport in Nanoscale Systems | Massimiliano Di Ventra | 2008 | every approximation behind the usual formulas named and questioned
+1 | A primer on electron transport | 1.1 1.2 2.1
+2 | Drude model, Kubo formalism and Boltzmann equation | 1.1 5.1 5.2 24.4
+3 | Landauer approach | 1.3 6.1 6.3 15.1
+4 | Non-equilibrium Green's function formalism | 9.2 9.3 9.5
+5 | Noise | 11.1 11.2
+6 | Electron-ion interaction | 24.1 24.5 22.4
+7 | The micro-canonical picture of transport | 25.4
+8 | Hydrodynamics of the electron liquid | 33.4
+= haug | Haug & Jauho | Quantum Kinetics in Transport and Optics of Semiconductors | Hartmut Haug and Antti-Pekka Jauho | 2nd ed., 2008 | the working reference for nonequilibrium Green's functions
+= stefanucci | Stefanucci & van Leeuwen | Nonequilibrium Many-Body Theory of Quantum Systems | Gianluca Stefanucci and Robert van Leeuwen | 1st ed., 2013 | the contour formalism from the ground up, nothing skipped
+= bruus | Bruus & Flensberg | Many-Body Quantum Theory in Condensed Matter Physics | Henrik Bruus and Karsten Flensberg | 2004 | many-body theory taught with mesoscopic examples; the best companion to this course
+1 | First and second quantization | 3.1 3.2
+2 | The electron gas | 16.3
+3 | Phonons; coupling to electrons | 24.1
+4 | Mean-field theory | 3.6 14.7
+5 | Time evolution pictures | 9.2 25.3
+6 | Linear response theory | 5.1 5.2
+7 | Transport in mesoscopic systems | 6.1 6.2 12.3
+8 | Green's functions | 8.1 8.5
+9 | Equation of motion theory | 8.5 31.1
+10 | Transport in interacting mesoscopic systems | 30.3 30.4 31.3
+11 | Imaginary-time Green's functions | 8.5 40.3
+12 | Feynman diagrams and external potentials | 8.2 41.1
+13 | Feynman diagrams and pair interactions | 23.1 41.1
+14 | The interacting electron gas | 16.4 23.2
+15 | Fermi liquid theory | 33.1
+16 | Impurity scattering and conductivity | 5.3 12.2
+17 | Green's functions and phonons | 24.2
+18 | Superconductivity | 53.1 53.2
+19 | 1D electron gases and Luttinger liquids | 35.1 35.2
+= imry | Imry | Introduction to Mesoscopic Physics | Yoseph Imry | 2nd ed., 2002 | short, deep and full of physical arguments
+1 | Introduction and a brief review of experimental systems | 1.2
+2 | Quantum transport, Anderson localization | 12.4 12.5
+3 | Dephasing by coupling with the environment | 54.1 54.2
+4 | Mesoscopic effects in equilibrium and static properties | 12.1
+5 | Quantum interference effects in transport properties, the Landauer formulation and applications | 6.2 7.1 12.1 12.3
+6 | The quantum Hall effect | 7.3
+7 | Mesoscopics with superconductivity | 53.1 53.3
+8 | Noise in mesoscopic systems | 11.2 11.3
+9 | Concluding remarks | 12.6
+= cuevas | Cuevas & Scheer | Molecular Electronics: An Introduction to Theory and Experiment | Juan Carlos Cuevas and Elke Scheer | 2nd ed., 2017 | single molecules and atoms between electrodes, theory and experiment side by side
+= ferry | Ferry, Goodnick & Bird | Transport in Nanostructures | David K. Ferry, Stephen M. Goodnick and Jonathan Bird | 2nd ed., 2009 | semiconductor devices and the experiments behind the theory
+= ihn | Ihn | Semiconductor Nanostructures: Quantum States and Electronic Transport | Thomas Ihn | 2010 | an experimentalist explains quantum dots, point contacts and rings
+= vanderbilt | Vanderbilt | Berry Phases in Electronic Structure Theory | David Vanderbilt | 2018 | polarisation, orbital magnetisation and topology by one method
+1 | Invariance and quantization of charges and currents | 13.3 25.5
+2 | Review of electronic structure theory | 4.1 20.3
+3 | Berry phases and curvatures | 13.1 13.2 21.1 21.2
+4 | Electric polarization | 21.3
+5 | Topological insulators and semimetals | 13.3 13.4 13.5
+6 | Orbital magnetization and axion magnetoelectric coupling | 13.6
+= martin | Martin | Electronic Structure: Basic Theory and Practical Methods | Richard M. Martin | 2nd ed., 2020 | the standard reference for density functional theory in solids
+= mrc | Interacting Electrons | Interacting Electrons: Theory and Computational Approaches | Richard M. Martin, Lucia Reining and David M. Ceperley | 2016 | GW, dynamical mean-field theory and Monte Carlo in one language
+= szabo | Szabo & Ostlund | Modern Quantum Chemistry | Attila Szabo and Neil S. Ostlund | revised ed., 1989 | Hartree–Fock and beyond, so clear that everybody still starts here
+1 | Mathematical review | 16.2
+2 | Many-electron wave functions and operators | 26.1 3.2
+3 | The Hartree-Fock approximation | 26.2 26.3 26.4
+4 | Configuration interaction | 27.3
+5 | Pair and coupled-pair theories | 27.4
+6 | Many-body perturbation theory | 27.2
+7 | The one-particle many-body Green's function | 8.5 23.1
+= helgaker | Helgaker, Jørgensen & Olsen | Molecular Electronic-Structure Theory | Trygve Helgaker, Poul Jørgensen and Jeppe Olsen | 2000 | the complete reference on wavefunction methods
+1 | Second quantization | 3.1 3.2
+2 | Spin in second quantization | 3.2 28.5
+3 | Orbital rotations | 28.2 26.2
+4 | Exact and approximate wave functions | 27.3 16.2
+5 | The standard models | 27.1 28.1
+6 | Atomic basis functions | 26.3
+7 | Short-range interactions and orbital expansions | 52.5
+8 | Gaussian basis sets | 26.3 52.5
+9 | Molecular integral evaluation | 26.3 52.1
+10 | Hartree–Fock theory | 26.2 52.2
+11 | Configuration-interaction theory | 27.3
+12 | Multiconfigurational self-consistent field theory | 28.2
+13 | Coupled-cluster theory | 27.4
+14 | Perturbation theory | 27.2
+15 | Calibration of the electronic-structure models | 27.5 45.5
+= jensen | Jensen | Introduction to Computational Chemistry | Frank Jensen | 3rd ed., 2017 | an even-handed map of all methods and when each fails
+= hewson | Hewson | The Kondo Problem to Heavy Fermions | Alexander C. Hewson | 1993 | the magnetic impurity from every side
+= giamarchi | Giamarchi | Quantum Physics in One Dimension | Thierry Giamarchi | 2003 | bosonisation and everything it explains
+= becca | Becca & Sorella | Quantum Monte Carlo Approaches for Correlated Systems | Federico Becca and Sandro Sorella | 2017 | Monte Carlo for lattice electrons, from the first random number to projection methods
